@@ -1,3 +1,0 @@
-将扩展产品名从 AIO 改为 topchm：包名改为 `topchm`，显示名、命令类别、视图、通知、README 与开发文档统一使用 topchm；扩展标识变为 `ancoder.topchm`，命令、配置、上下文键、视图与 Webview ID 改为 `topchm.*`，VSIX 输出改为 `dist/topchm.vsix`，图标改为 `media/topchm.png`。工作台生成资源中的品牌文本同步替换，并在 `scripts/build-workbench.cjs` 增加生成产物品牌处理，避免重建后回退。保留上游来源与内部标识：`Ancoder/AIO`、`AIO_SOURCE` 等 `AIO_*` 环境变量、`aio-*` 服务文件、`aio:` 消息协议与 `AIO-LICENSE`。旧扩展 `ancoder.aio-ide` 的插件状态仍作为迁移来源扫描。
-
-73 项自动测试通过（修复改名后测试中 Windows 路径转义问题）；`node scripts/check-workbench.cjs` 通过；`vsce package` 生成 `dist/topchm.vsix`，包内 `name`、`publisher`、命令、视图、配置与图标均为 topchm。真实 VS Code 界面的 `test-host-ui` 验收未运行，待配置 `VSCODE_EXECUTABLE_PATH` 后复验。改名后旧 `aio.*` 设置与旧扩展 ID 下的项目登记数据不会自动继承。

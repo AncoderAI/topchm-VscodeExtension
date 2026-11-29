@@ -2,3 +2,5 @@
 /node_modules/
 /dist/*
 !/dist/topchm.vsix
+/docs/user-input/
+/docs/execution/
