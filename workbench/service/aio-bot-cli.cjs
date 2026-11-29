@@ -23,7 +23,7 @@ __export(bot_cli_exports, {
   requestBotControl: () => requestBotControl
 });
 module.exports = __toCommonJS(bot_cli_exports);
-var HELP = `AIO Bot terminal controller
+var HELP = `topchm Bot terminal controller
 
 Usage:
   aio-bot list [--json]
@@ -33,7 +33,7 @@ Usage:
   aio-bot events [--wait <milliseconds>] [--json]
   aio-bot report <status> <summary> [--json]
 
-Commands operate only on terminals owned by the current AIO Bot session.`;
+Commands operate only on terminals owned by the current topchm Bot session.`;
 function fail(message) {
   throw new Error(message);
 }
@@ -138,7 +138,7 @@ async function requestBotControl(baseUrl, token, parsed, timeoutMs = 1e4) {
     signal: AbortSignal.timeout(parsed.command === "events" ? Math.max(timeoutMs, Number(parsed.args.waitMs) + 2e3) : timeoutMs)
   });
   const result = await response.json();
-  if (!response.ok) fail(typeof result.error === "string" ? result.error : `AIO Bot control request failed (${response.status})`);
+  if (!response.ok) fail(typeof result.error === "string" ? result.error : `topchm Bot control request failed (${response.status})`);
   return result;
 }
 function renderResult(value) {
@@ -161,7 +161,7 @@ async function main() {
   }
   const baseUrl = process.env.AIO_BOT_API_URL;
   const token = process.env.AIO_BOT_CAPABILITY;
-  if (!baseUrl || !token) fail("This command must run inside an AIO Bot terminal");
+  if (!baseUrl || !token) fail("This command must run inside an topchm Bot terminal");
   if ((parsed.command === "send" || parsed.command === "create") && parsed.args.stdin) {
     if (process.stdin.isTTY) fail(`Pipe UTF-8 task text to ${parsed.command} --stdin`);
     process.stdin.setEncoding("utf8");

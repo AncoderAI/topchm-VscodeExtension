@@ -53,7 +53,7 @@ async function workbenchWindow(app) {
         }
       }
     }
-  }, 'AIO workbench');
+  }, 'topchm workbench');
 }
 
 function editorGroups(window) {
@@ -69,10 +69,10 @@ async function groupReport(window) {
 }
 
 async function assertOnlyAio(window) {
-  await waitFor(async () => (await editorGroups(window).count()) === 1, 'startup to contain only the AIO group');
+  await waitFor(async () => (await editorGroups(window).count()) === 1, 'startup to contain only the topchm group');
   const report = await groupReport(window);
   assert.equal(report.length, 1);
-  assert.equal(report[0].tabs.some(tab => /AIO (工作台|Workbench)/i.test(tab)), true);
+  assert.equal(report[0].tabs.some(tab => /topchm (工作台|Workbench)/i.test(tab)), true);
 }
 
 async function openFileBesideAio(window, filename) {
@@ -81,11 +81,11 @@ async function openFileBesideAio(window, filename) {
   await waitFor(async () => {
     const groups = await groupReport(window);
     return groups.length === 2 && groups[0].tabs.some(name => name.includes(filename)) &&
-      groups[1].tabs.some(name => /AIO (工作台|Workbench)/i.test(name));
-  }, 'file preview beside AIO');
+      groups[1].tabs.some(name => /topchm (工作台|Workbench)/i.test(name));
+  }, 'file preview beside topchm');
   const report = await groupReport(window);
-  assert.equal(report[0].tabs.some(tab => tab.includes(filename)), true, 'File preview must be left of AIO.');
-  assert.equal(report[1].tabs.some(tab => /AIO (工作台|Workbench)/i.test(tab)), true, 'AIO must remain rightmost.');
+  assert.equal(report[0].tabs.some(tab => tab.includes(filename)), true, 'File preview must be left of topchm.');
+  assert.equal(report[1].tabs.some(tab => /topchm (工作台|Workbench)/i.test(tab)), true, 'topchm must remain rightmost.');
   assert.equal(report.every(group => group.tabs.length > 0), true, 'Opening a file left an empty editor group.');
 }
 
@@ -101,11 +101,11 @@ async function addEmptyLeftGroup(window, filename) {
 }
 
 async function main() {
-  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../AIO');
+  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../topchm');
   const { _electron } = createRequire(path.join(upstream, 'package.json'))('playwright');
   const code = process.env.VSCODE_EXECUTABLE_PATH;
   if (!code || !path.isAbsolute(code)) throw new Error('Set VSCODE_EXECUTABLE_PATH to Code.exe.');
-  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/aio-ide.vsix'));
+  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/topchm.vsix'));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aio-no-empty-group-'));
   const project = path.join(root, 'project');
   const profile = path.join(root, 'profile');
@@ -130,13 +130,13 @@ async function main() {
       return groups.length === 2 && groups[0].width > 100;
     }, 'button hover to create a preview on demand');
     const split = await groupReport(window);
-    assert.deepEqual(split[0].tabs, [], 'A new preview group must not contain another AIO tab.');
-    assert.equal(split.flatMap(group => group.tabs).filter(tab => /AIO (工作台|Workbench)/i.test(tab)).length, 1);
+    assert.deepEqual(split[0].tabs, [], 'A new preview group must not contain another topchm tab.');
+    assert.equal(split.flatMap(group => group.tabs).filter(tab => /topchm (工作台|Workbench)/i.test(tab)).length, 1);
     await surface.locator('.title-toolbar__identity').hover();
     await waitFor(async () => {
       const groups = await groupReport(window);
       return groups.length === 1 || groups[0].width < 100;
-    }, 'AIO to reclaim the empty preview');
+    }, 'topchm to reclaim the empty preview');
     await openFileBesideAio(window, filename);
     await surface.locator('.aio-file-preview-edge').hover();
     await addEmptyLeftGroup(window, filename);
@@ -151,8 +151,8 @@ async function main() {
     }, 'restored blank group to be removed');
     const report = await groupReport(window);
     assert.equal(report[0].tabs.some(tab => tab.includes(filename)), true);
-    assert.equal(report[1].tabs.some(tab => /AIO (工作台|Workbench)/i.test(tab)), true);
-    assert.equal(report.flatMap(group => group.tabs).filter(tab => /AIO (工作台|Workbench)/i.test(tab)).length, 1);
+    assert.equal(report[1].tabs.some(tab => /topchm (工作台|Workbench)/i.test(tab)), true);
+    assert.equal(report.flatMap(group => group.tabs).filter(tab => /topchm (工作台|Workbench)/i.test(tab)).length, 1);
     process.stdout.write(JSON.stringify({ startupGroups: 1, fileAndAioGroups: 2, restoredEmptyGroups: 0 }) + '\n');
   } finally {
     await app?.close().catch(() => undefined);

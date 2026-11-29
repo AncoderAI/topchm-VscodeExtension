@@ -33,7 +33,7 @@ async function main() {
   const cursor = process.env.CURSOR_EXECUTABLE_PATH
     || 'C:\\Users\\beyon\\AppData\\Local\\Programs\\cursor\\Cursor.exe';
   const cli = path.join(path.dirname(cursor), 'resources', 'app', 'out', 'cli.js');
-  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/aio-ide.vsix'));
+  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/topchm.vsix'));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aio-cursor-stability-'));
   const profile = path.join(root, 'profile');
   const extensions = path.join(root, 'extensions');

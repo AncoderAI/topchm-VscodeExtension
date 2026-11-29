@@ -23,9 +23,9 @@ async function workbenchProjectPaths(frame) {
 async function verifyProjectImport(frame, originalProject, importedProject) {
   const receiptPath = path.join(originalProject, '.aio-project-import-result.json');
   const receipt = await waitForJson(receiptPath);
-  assert.equal(receipt.added, 1, receipt.error || 'The AIO project import command did not add exactly one project.');
+  assert.equal(receipt.added, 1, receipt.error || 'The topchm project import command did not add exactly one project.');
   assert.deepEqual(receipt.afterWorkspaceFolders, receipt.beforeWorkspaceFolders,
-    'Importing an AIO project must not mutate VS Code workspaceFolders.');
+    'Importing an topchm project must not mutate VS Code workspaceFolders.');
   assert.equal(receipt.beforeWorkspaceFolders.length, 1, 'The isolated VS Code test must keep exactly one workspace folder.');
 
   const expected = [path.resolve(originalProject), path.resolve(importedProject)]
@@ -40,7 +40,7 @@ async function verifyProjectImport(frame, originalProject, importedProject) {
   }
   for (const value of expected) {
     assert.ok(actual.some(candidate => candidate.toLowerCase() === value.toLowerCase()),
-      `AIO project library is missing ${path.basename(value)}.`);
+      `topchm project library is missing ${path.basename(value)}.`);
   }
   return { imported: true, projectCount: actual.length, workspaceFolderCount: receipt.afterWorkspaceFolders.length };
 }

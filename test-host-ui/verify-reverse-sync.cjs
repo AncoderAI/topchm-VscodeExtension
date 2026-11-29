@@ -38,11 +38,11 @@ async function activate() {
   const state = await read(filename);
   state.startups.push(folders);
   await fs.writeFile(filename, JSON.stringify(state));
-  const extension = vscode.extensions.getExtension('ancoder.aio-ide');
-  if (!extension) throw new Error('AIO extension was not installed.');
+  const extension = vscode.extensions.getExtension('ancoder.topchm');
+  if (!extension) throw new Error('topchm extension was not installed.');
   await extension.activate();
-  await vscode.commands.executeCommand('aio.openWorkbench');
-  await vscode.commands.executeCommand('aio.openWorkbench');
+  await vscode.commands.executeCommand('topchm.openWorkbench');
+  await vscode.commands.executeCommand('topchm.openWorkbench');
   state.openCalls = (state.openCalls || 0) + 2;
   state.aioVersion = extension.packageJSON.version;
   state.lastWorkspace = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
@@ -73,7 +73,7 @@ async function workbenchFrame(app) {
         if (await frame.evaluate(() => Boolean(window.__TAURI__ && document.querySelector('#root'))).catch(() => false)) return frame;
       }
     }
-  }, 'AIO workbench frame');
+  }, 'topchm workbench frame');
 }
 
 async function projectPaths(frame) {
@@ -89,7 +89,7 @@ async function waitForProjects(frame, expected) {
   return waitFor(async () => {
     const actual = await projectPaths(frame);
     return expected.every(value => actual.some(candidate => samePath(candidate, value))) ? actual : undefined;
-  }, 'AIO reverse-synchronized projects');
+  }, 'topchm reverse-synchronized projects');
 }
 
 async function launch(_electron, code, profile, extensions, observer, workspace, stateFile) {
@@ -103,11 +103,11 @@ async function launch(_electron, code, profile, extensions, observer, workspace,
 }
 
 async function main() {
-  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../AIO');
+  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../topchm');
   const { _electron } = createRequire(path.join(upstream, 'package.json'))('playwright');
   const code = process.env.VSCODE_EXECUTABLE_PATH;
   if (!code || !path.isAbsolute(code)) throw new Error('Set VSCODE_EXECUTABLE_PATH to Code.exe.');
-  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/aio-ide.vsix'));
+  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/topchm.vsix'));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aio-reverse-sync-'));
   const projectA = path.join(root, '项目 A');
   const projectC = path.join(root, '独立 C');
@@ -133,7 +133,7 @@ async function main() {
     await app.firstWindow();
     frame = await workbenchFrame(app);
     projects = await waitForProjects(frame, [projectA, projectC]);
-    assert.equal(projects.length, 2, 'Repeatedly opening C created duplicate AIO projects.');
+    assert.equal(projects.length, 2, 'Repeatedly opening C created duplicate topchm projects.');
     assert.equal(projects.filter(value => samePath(value, projectA)).length, 1);
     assert.equal(projects.filter(value => samePath(value, projectC)).length, 1);
     await new Promise(resolve => setTimeout(resolve, 1500));
@@ -141,7 +141,7 @@ async function main() {
     assert.deepEqual(state.startups.map(folders => folders.map(folder => path.basename(folder))), [['项目 A'], ['独立 C']],
       'Reverse synchronization caused an extra workspace reload.');
     assert.deepEqual(state.lastWorkspace.map(folder => path.basename(folder)), ['独立 C']);
-    assert.equal(state.openCalls, 4, 'Each independent workspace should explicitly open AIO twice for the idempotency check.');
+    assert.equal(state.openCalls, 4, 'Each independent workspace should explicitly open topchm twice for the idempotency check.');
     const actualProjects = projects.map(value => path.basename(value)).sort();
     process.stdout.write(JSON.stringify({
       version: state.aioVersion,

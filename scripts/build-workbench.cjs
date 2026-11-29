@@ -257,7 +257,7 @@ async function buildUi() {
       hiddenOutputCallbacksRef.current = []
       if (!data && !truncated) return
       const notice = truncated
-        ? '\\x1bc\\r\\n\\x1b[33m[AIO: inactive terminal output was truncated]\\x1b[0m\\r\\n'
+        ? '\\x1bc\\r\\n\\x1b[33m[topchm: inactive terminal output was truncated]\\x1b[0m\\r\\n'
         : ''
       terminal.write(notice + data, () => { for (const done of callbacks) done() })
     }
@@ -443,7 +443,7 @@ function patchGeneratedInactiveTerminalOutput() {
   const visibleAnchor = 'const a=requestAnimationFrame(()=>{try{$.current?.fit()}'
   const visibleFlush = 'const a=requestAnimationFrame(()=>{AIOFlushHidden.current();try{$.current?.fit()}'
   const writerAnchor = 'const ge=m=>{'
-  const writer = 'const AIOWriteOutput=(m,L)=>{if(N.current||oe){AIOFlushHidden.current(),r.write(m,L);return}const P=262144,H=AIOHiddenOutput.current+m;if(H.length>P){let T=H.slice(-P),h=T.indexOf("\\n");AIOHiddenOutput.current=h>=0?T.slice(h+1):T,AIOHiddenTruncated.current=!0}else AIOHiddenOutput.current=H;L&&AIOHiddenCallbacks.current.length<32&&AIOHiddenCallbacks.current.push(L)};AIOFlushHidden.current=()=>{const m=AIOHiddenOutput.current,L=AIOHiddenTruncated.current,P=AIOHiddenCallbacks.current;if(AIOHiddenOutput.current="",AIOHiddenTruncated.current=!1,AIOHiddenCallbacks.current=[],!m&&!L)return;const H=L?"\\x1bc\\r\\n\\x1b[33m[AIO: inactive terminal output was truncated]\\x1b[0m\\r\\n":"";r.write(H+m,()=>{for(const T of P)T()})};const ge=m=>{'
+  const writer = 'const AIOWriteOutput=(m,L)=>{if(N.current||oe){AIOFlushHidden.current(),r.write(m,L);return}const P=262144,H=AIOHiddenOutput.current+m;if(H.length>P){let T=H.slice(-P),h=T.indexOf("\\n");AIOHiddenOutput.current=h>=0?T.slice(h+1):T,AIOHiddenTruncated.current=!0}else AIOHiddenOutput.current=H;L&&AIOHiddenCallbacks.current.length<32&&AIOHiddenCallbacks.current.push(L)};AIOFlushHidden.current=()=>{const m=AIOHiddenOutput.current,L=AIOHiddenTruncated.current,P=AIOHiddenCallbacks.current;if(AIOHiddenOutput.current="",AIOHiddenTruncated.current=!1,AIOHiddenCallbacks.current=[],!m&&!L)return;const H=L?"\\x1bc\\r\\n\\x1b[33m[topchm: inactive terminal output was truncated]\\x1b[0m\\r\\n":"";r.write(H+m,()=>{for(const T of P)T()})};const ge=m=>{'
   const outputAnchor = 'l.terminalId===s.current)r.write(l.data,()=>{pe(),I()})'
   const outputBuffered = 'l.terminalId===s.current)AIOWriteOutput(l.data,()=>{pe(),I()})'
   const replayAnchor = 've?r.write(ve,()=>{pe(),Re().catch(()=>{})})'
@@ -538,7 +538,11 @@ async function buildService() {
     const workspaceStorage = paths.resolve(userRoot, 'workspaceStorage')
     const roots = new Set<string>([appDataPath, paths.resolve(paths.dirname(targetRoot), 'workbench')])
     for (const entry of await fs.readdir(workspaceStorage, { withFileTypes: true }).catch(() => [])) {
-      if (entry.isDirectory()) roots.add(paths.resolve(workspaceStorage, entry.name, 'ancoder.aio-ide', 'workbench'))
+      if (entry.isDirectory()) {
+        for (const publisher of ['ancoder.aio-ide', 'ancoder.topchm']) {
+          roots.add(paths.resolve(workspaceStorage, entry.name, publisher, 'workbench'))
+        }
+      }
     }
     type Candidate = { mtimeMs: number; state: { installed: boolean; enabled: boolean; executablePath?: string }; manifest?: string }
     const selected = new Map<string, Candidate>()
@@ -1080,6 +1084,32 @@ function writeManifest(dependencies) {
   require('node:fs').writeFileSync(join(outputRoot, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
+function brandGenerated(files) {
+  for (const filename of files) {
+    const source = readFileSync(filename, 'utf8')
+    const branded = source.replace(/\bAIO\b/g, (token, offset) => {
+      const before = source.slice(Math.max(0, offset - 8), offset)
+      const after = source.slice(offset + token.length, offset + token.length + 8)
+      return before.endsWith('Ancoder/') || after.startsWith('-LICENSE') || after.startsWith('-NOTICE') ? token : 'topchm'
+    })
+    if (branded !== source) writeFileSync(filename, branded)
+  }
+}
+
+function brandOutputs({ ui = true, service = true } = {}) {
+  if (service) {
+    brandGenerated(['workbench-service.cjs', 'aio-bot-cli.cjs', 'aio-codex-editor.cjs', 'omp-metadata-worker.cjs']
+      .map((name) => join(serviceOutput, name)).filter((filename) => existsSync(filename)))
+  }
+  if (ui) {
+    const assets = join(uiOutput, 'assets')
+    brandGenerated([
+      join(uiOutput, 'index.html'),
+      ...readdirSync(assets).filter((name) => name.endsWith('.js')).map((name) => join(assets, name)),
+    ])
+  }
+}
+
 function setDefaultTheme(uiOnly = false) {
   const assets = join(uiOutput, 'assets')
   const main = readdirSync(assets).find(name => /^main-.*\.js$/.test(name))
@@ -1088,9 +1118,9 @@ function setDefaultTheme(uiOnly = false) {
     [join(assets, main), /theme:"(?:dark|system|light)",locale:"zh-CN"/, 'theme:"dark",locale:"zh-CN"'],
   ]
   const labels = [
-    ['Launch at login', 'Open AIO Workbench when VS Code starts'],
+    ['Launch at login', 'Open topchm Workbench when VS Code starts'],
     ['Start the app in the background when you sign in to this computer.', 'Automatically open the workbench in trusted VS Code windows.'],
-    ['登录时启动', '启动 VS Code 时打开 AIO 工作台'],
+    ['登录时启动', '启动 VS Code 时打开 topchm 工作台'],
     ['登录此电脑时在后台启动应用。', '在受信任的 VS Code 窗口中自动打开工作台。'],
   ]
   const mainPath = join(assets, main)
@@ -1149,7 +1179,8 @@ async function main() {
     mkdirSync(outputRoot, { recursive: true })
     await buildUi()
     setDefaultTheme(true)
-    console.log(`AIO workbench UI assets built in ${uiOutput}`)
+    brandOutputs({ service: false })
+    console.log(`topchm workbench UI assets built in ${uiOutput}`)
     return
   }
   if (process.argv.includes('--set-default-theme')) return setDefaultTheme()
@@ -1158,6 +1189,7 @@ async function main() {
     disableOmpComposerPredictions()
     setDefaultTheme()
     updateBotManifest()
+    brandOutputs({ ui: false })
     return
   }
   if (process.argv.includes('--patch-terminal-clipboard')) {
@@ -1180,7 +1212,8 @@ async function main() {
   copyNodePty()
   const dependencies = copyLicenses()
   writeManifest(dependencies)
-  console.log(`AIO workbench assets built in ${outputRoot}`)
+  brandOutputs()
+  console.log(`topchm workbench assets built in ${outputRoot}`)
 }
 
 main().catch((error) => {

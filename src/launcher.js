@@ -82,13 +82,13 @@ async function showMissingCli(vscode, definition) {
     localize(vscode, 'openSettings'),
   )
   if (action === localize(vscode, 'openSettings')) {
-    await vscode.commands.executeCommand('workbench.action.openSettings', `aio.${definition.setting}`)
+    await vscode.commands.executeCommand('workbench.action.openSettings', `topchm.${definition.setting}`)
   }
 }
 
 async function openCli(vscode, id, uri, ompConfigPath, sessionArgs = []) {
   if (!(await requireTrustedWorkspace(vscode))) return undefined
-  const configuration = vscode.workspace.getConfiguration('aio')
+  const configuration = vscode.workspace.getConfiguration('topchm')
   const definition = await discoverCli(id, configuration)
   if (!definition.executable) {
     await showMissingCli(vscode, definition)
@@ -102,7 +102,7 @@ async function openCli(vscode, id, uri, ompConfigPath, sessionArgs = []) {
       ...(id === 'codex' ? ['-c', 'disable_paste_burst=true'] : [])])
   if (id === 'omp') launch.env = { ...launch.env, ...ompThemeEnvironment(vscode) }
   const terminal = vscode.window.createTerminal({
-    name: `AIO · ${definition.label}`,
+    name: `topchm · ${definition.label}`,
     cwd,
     iconPath: new vscode.ThemeIcon('terminal'),
     ...launch,
@@ -118,7 +118,7 @@ async function openCli(vscode, id, uri, ompConfigPath, sessionArgs = []) {
 }
 
 async function selectCli(vscode) {
-  const configuration = vscode.workspace.getConfiguration('aio')
+  const configuration = vscode.workspace.getConfiguration('topchm')
   const results = await discoverClis(configuration)
   const selected = await vscode.window.showQuickPick(results.map((result) => ({
     label: result.label,
@@ -129,7 +129,7 @@ async function selectCli(vscode) {
 }
 
 async function reportDetection(vscode) {
-  const results = await discoverClis(vscode.workspace.getConfiguration('aio'))
+  const results = await discoverClis(vscode.workspace.getConfiguration('topchm'))
   const summary = results
     .map((result) => `${result.label}: ${result.executable || localize(vscode, 'notFound')}`)
     .join(' | ')
@@ -146,24 +146,24 @@ function registerLauncher(vscode, context) {
     context.subscriptions.push(disposable)
   }
 
-  register('aio.openTerminal', async (uri) => {
+  register('topchm.openTerminal', async (uri) => {
     const id = await selectCli(vscode)
     return id ? openCli(vscode, id, uri, id === 'omp' ? ompConfigPath : undefined) : undefined
   })
-  register('aio.openOmp', (uri) => openCli(vscode, 'omp', uri, ompConfigPath))
-  register('aio.openClaude', (uri) => openCli(vscode, 'claude', uri))
-  register('aio.openCodex', (uri) => openCli(vscode, 'codex', uri))
-  register('aio.detectClis', () => reportDetection(vscode))
+  register('topchm.openOmp', (uri) => openCli(vscode, 'omp', uri, ompConfigPath))
+  register('topchm.openClaude', (uri) => openCli(vscode, 'claude', uri))
+  register('topchm.openCodex', (uri) => openCli(vscode, 'codex', uri))
+  register('topchm.detectClis', () => reportDetection(vscode))
   for (const [command, action] of [
-    ['aio.copyTerminalSelection', 'workbench.action.terminal.copySelection'],
-    ['aio.pasteIntoTerminal', 'workbench.action.terminal.paste'],
+    ['topchm.copyTerminalSelection', 'workbench.action.terminal.copySelection'],
+    ['topchm.pasteIntoTerminal', 'workbench.action.terminal.paste'],
   ]) {
     register(command, () => {
       if (cliTerminals.has(vscode.window.activeTerminal)) return vscode.commands.executeCommand(action)
     })
   }
   const updateClipboardActions = (terminal) =>
-    vscode.commands.executeCommand('setContext', 'aio.activeCliTerminal', cliTerminals.has(terminal))
+    vscode.commands.executeCommand('setContext', 'topchm.activeCliTerminal', cliTerminals.has(terminal))
   context.subscriptions.push(vscode.window.onDidChangeActiveTerminal(updateClipboardActions))
   void updateClipboardActions(vscode.window.activeTerminal)
 }

@@ -2,7 +2,7 @@
 
 const { createHash } = require('node:crypto')
 
-const PROJECT_HANDOFF_KEY = 'aio.projectHandoff.v3.'
+const PROJECT_HANDOFF_KEY = 'topchm.projectHandoff.v3.'
 const HANDOFF_TTL_MS = 60_000
 
 function normalizedPath(pathModule, value) {

@@ -42,15 +42,15 @@ async function workbenchSurface(app, startedAt) {
         if (report) return { page, frame, report, visibleMs: Math.round(performance.now() - startedAt) };
       }
     }
-  }, 'automatically opened AIO workbench');
+  }, 'automatically opened topchm workbench');
 }
 
 async function verifySingleWorkbench(surface, testRightCorrection = false) {
   const editorGroups = surface.page.locator('.part.editor .editor-group-container');
   const aioIsRightmost = () => editorGroups.evaluateAll(groups => {
-    const positions = groups.map(group => ({ x: group.getBoundingClientRect().x, aio: /AIO (工作台|Workbench)/i.test(group.textContent) }));
+    const positions = groups.map(group => ({ x: group.getBoundingClientRect().x, aio: /topchm (工作台|Workbench)/i.test(group.textContent) }));
     const aio = positions.find(position => position.aio);
-    return Boolean(aio && aio.x === Math.max(...positions.map(position => position.x)));
+    return Boolean(aio && topchm.x === Math.max(...positions.map(position => position.x)));
   });
   const initialCount = await editorGroups.count();
   assert.ok(initialCount >= 1 && initialCount <= 2);
@@ -58,19 +58,19 @@ async function verifySingleWorkbench(surface, testRightCorrection = false) {
   for (const frame of surface.page.frames()) {
     if (await frame.evaluate(() => Boolean(window.__TAURI__ && document.querySelector('#root'))).catch(() => false)) frames.push(frame);
   }
-  assert.equal(frames.length, 1, 'AIO autostart created more than one workbench Webview.');
-  const tabs = surface.page.locator('.tabs-container .tab').filter({ hasText: /AIO (工作台|Workbench)/i });
-  assert.equal(await tabs.count(), 1, 'AIO autostart created more than one editor tab.');
+  assert.equal(frames.length, 1, 'topchm autostart created more than one workbench Webview.');
+  const tabs = surface.page.locator('.tabs-container .tab').filter({ hasText: /topchm (工作台|Workbench)/i });
+  assert.equal(await tabs.count(), 1, 'topchm autostart created more than one editor tab.');
   assert.equal(await aioIsRightmost(), true,
-    'AIO workbench was not in the rightmost editor group.');
+    'topchm workbench was not in the rightmost editor group.');
   if (testRightCorrection) {
     await tabs.click();
     await surface.page.keyboard.press('Control+K');
     await surface.page.keyboard.press('Control+\\');
     await waitFor(async () => (await editorGroups.count()) === initialCount + 1 && await aioIsRightmost(),
-    'AIO to move right after creating another editor group');
+    'topchm to move right after creating another editor group');
   }
-  assert.ok(surface.report.text.includes('AIO') || /项目|Projects/i.test(surface.report.text), 'AIO React workbench did not render.');
+  assert.ok(surface.report.text.includes('topchm') || /项目|Projects/i.test(surface.report.text), 'topchm React workbench did not render.');
 }
 
 async function launch(_electron, code, profile, extensions, workspace) {
@@ -101,7 +101,7 @@ async function setWorkbenchAutostart(frame, language, enabled) {
   await frame.locator('.aio-panel-toggle-left').hover();
   await frame.locator('.sidebar').getByText(chinese ? '设置' : 'Settings', { exact: true }).last().click();
   await frame.locator('.settings-nav').getByText(chinese ? '常规' : 'General', { exact: true }).click();
-  const label = chinese ? '启动 VS Code 时打开 AIO 工作台' : 'Open AIO Workbench when VS Code starts';
+  const label = chinese ? '启动 VS Code 时打开 topchm 工作台' : 'Open topchm Workbench when VS Code starts';
   const toggle = frame.locator('.settings-toggle').filter({ hasText: label });
   const input = toggle.locator('input[type="checkbox"]');
   await input.waitFor();
@@ -131,10 +131,10 @@ async function runWindow(_electron, code, profile, extensions, workspace, testRi
     }
     const meta = await surface.frame.evaluate(() => window.__TAURI__.core.invoke('desktop_request', { channel: 'app:get-meta', args: [] }));
     if (testRightCorrection) {
-      const tabs = surface.page.locator('.tabs-container .tab').filter({ hasText: /AIO (工作台|Workbench)/i });
+      const tabs = surface.page.locator('.tabs-container .tab').filter({ hasText: /topchm (工作台|Workbench)/i });
       await tabs.click({ button: 'middle' });
       await tabs.waitFor({ state: 'detached' });
-      await surface.page.locator('.activitybar').getByRole('tab', { name: /^AIO\b/i }).click();
+      await surface.page.locator('.activitybar').getByRole('tab', { name: /^topchm\b/i }).click();
       await workbenchSurface(app, startedAt);
       assert.equal(await tabs.count(), 1, 'Activity icon must open one full workbench.');
       await surface.page.locator('.part.sidebar .explorer-viewlet').waitFor({ state: 'visible' });
@@ -147,11 +147,11 @@ async function runWindow(_electron, code, profile, extensions, workspace, testRi
 }
 
 async function main() {
-  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../AIO');
+  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../topchm');
   const { _electron } = createRequire(path.join(upstream, 'package.json'))('playwright');
   const code = process.env.VSCODE_EXECUTABLE_PATH;
   if (!code || !path.isAbsolute(code)) throw new Error('Set VSCODE_EXECUTABLE_PATH to Code.exe.');
-  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/aio-ide.vsix'));
+  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/topchm.vsix'));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aio-autostart-'));
   const project = path.join(root, '首次项目');
   const profile = path.join(root, 'profile');
@@ -165,11 +165,11 @@ async function main() {
     const app = await launch(_electron, code, profile, extensions, project);
     try {
       const page = await app.firstWindow();
-      const icon = page.locator('.activitybar').getByRole('tab', { name: /^AIO\b/i });
+      const icon = page.locator('.activitybar').getByRole('tab', { name: /^topchm\b/i });
       await icon.waitFor();
-      const tabs = page.locator('.tabs-container .tab').filter({ hasText: /AIO (工作台|Workbench)/i });
+      const tabs = page.locator('.tabs-container .tab').filter({ hasText: /topchm (工作台|Workbench)/i });
       await new Promise(resolve => setTimeout(resolve, 5000));
-      assert.equal(await tabs.count(), 0, 'Disabled autostart still opened AIO');
+      assert.equal(await tabs.count(), 0, 'Disabled autostart still opened topchm');
       await icon.click();
       const surface = await workbenchSurface(app, performance.now());
       assert.equal(await tabs.count(), 1, 'Manual open must still work');

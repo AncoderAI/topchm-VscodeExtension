@@ -17,7 +17,7 @@ async function visibleDropTarget(frame) {
     const locator = frame.locator(selector).last();
     if (await locator.isVisible().catch(() => false)) return locator;
   }
-  throw new Error('No visible AIO conversation or terminal input accepted the Explorer drop.');
+  throw new Error('No visible topchm conversation or terminal input accepted the Explorer drop.');
 }
 
 async function ensureVisibleDropTarget(window, frame) {
@@ -39,7 +39,7 @@ async function ensureVisibleDropTarget(window, frame) {
     if (target) return target;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  throw new Error('AIO did not expose a conversation input after enabling OMP.');
+  throw new Error('topchm did not expose a conversation input after enabling OMP.');
 }
 
 async function recordDragData(frame) {
@@ -90,7 +90,7 @@ async function dispatchDragIntoOopif(window, frame, target, suppliedItems) {
   } catch {
     session = await window.context().newCDPSession(window);
     const frameBox = await (await frame.frameElement()).boundingBox();
-    assert.ok(frameBox, 'AIO frame is unavailable for main-session CDP delivery.');
+    assert.ok(frameBox, 'topchm frame is unavailable for main-session CDP delivery.');
     coordinates = { x: rect.x + frameBox.x, y: rect.y + frameBox.y };
   }
   const data = { items, dragOperationsMask: 1 };
@@ -122,8 +122,8 @@ async function dragSelectedExplorerFiles(window, frame, source, target) {
     const rect = element.getBoundingClientRect();
     return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
   });
-  assert.ok(sourceBox && localTarget, 'Explorer source and AIO drop target must both be visible.');
-  assert.ok(frameBox, 'AIO webview frame must be visible.');
+  assert.ok(sourceBox && localTarget, 'Explorer source and topchm drop target must both be visible.');
+  assert.ok(frameBox, 'topchm webview frame must be visible.');
   const targetBox = { ...localTarget, x: localTarget.x + frameBox.x, y: localTarget.y + frameBox.y };
   const start = { x: sourceBox.x + Math.min(16, sourceBox.width / 2), y: sourceBox.y + sourceBox.height / 2 };
   const end = { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height / 2 };
@@ -158,7 +158,7 @@ async function dragSelectedExplorerFiles(window, frame, source, target) {
 
 /**
  * Real VS Code acceptance probe. The workspace must contain first.txt and
- * second.txt, and the AIO workbench iframe must already show an enabled input.
+ * second.txt, and the topchm workbench iframe must already show an enabled input.
  */
 async function verifyDrop(window, frame, project) {
   const markers = ['PRIVATE-FIRST-FILE-CONTENT-71823', 'PRIVATE-SECOND-FILE-CONTENT-91847'];
@@ -205,10 +205,10 @@ async function verifyDrop(window, frame, project) {
   const geometry = await window.evaluate(() => window.__aioDropGeometry || null);
   const drop = evidence.find(item => item.type === 'drop');
 
-  assert.ok(drop, 'The real Explorer drag did not reach the AIO webview. Geometry: '
+  assert.ok(drop, 'The real Explorer drag did not reach the topchm webview. Geometry: '
     + JSON.stringify(geometry) + ' Host events: ' + JSON.stringify(hostEvidence.slice(-12)));
   assert.ok(drop.types.length > 0, 'Explorer supplied no DataTransfer formats.');
-  assert.notEqual(after, before, 'The AIO input did not change after the Explorer drop.');
+  assert.notEqual(after, before, 'The topchm input did not change after the Explorer drop.');
   for (const filename of ['first.txt', 'second.txt']) {
     assert.ok(after.includes(filename), `The dropped context is missing ${filename}.`);
     assert.ok(path.isAbsolute(path.join(project, filename)));
@@ -221,7 +221,7 @@ async function verifyDrop(window, frame, project) {
     const receipt = await fs.readFile(path.join(project, '.aio-reference-test.result'), 'utf8').catch(() => 'no receipt');
     throw new Error('Reference command did not insert the expected fixture paths (' + receipt + '): ' + error.message);
   });
-  await activity.getByRole('tab', { name: /^AIO\b/i }).click();
+  await activity.getByRole('tab', { name: /^topchm\b/i }).click();
   return {
     types: drop.types,
     fileCount: drop.fileCount,

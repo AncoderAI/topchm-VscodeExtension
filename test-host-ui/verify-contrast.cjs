@@ -5,7 +5,7 @@ const path = require('node:path');
 const { createRequire } = require('node:module');
 
 async function main() {
-  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../AIO');
+  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../topchm');
   const fromAio = createRequire(path.join(upstream, 'package.json'));
   const assets = path.resolve(__dirname, '../workbench/ui/assets');
   const drawer = fs.readdirSync(assets).find(name => /^TerminalDrawer-.*\.js$/.test(name));

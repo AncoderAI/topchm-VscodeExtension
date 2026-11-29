@@ -239,7 +239,7 @@
   })
   function dispatchEvent(event, payload) {
     for (const callback of listeners.get(event) || []) {
-      try { callback({ payload }) } catch (error) { console.error('AIO event listener failed:', error) }
+      try { callback({ payload }) } catch (error) { console.error('topchm event listener failed:', error) }
     }
   }
   target.addEventListener('aio:file-preview-request', () => {

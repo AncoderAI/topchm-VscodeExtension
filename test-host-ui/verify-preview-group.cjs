@@ -39,7 +39,7 @@ async function verifyPreviewGroup(window, frame, project) {
     return !fileBox || fileBox.width < 40;
   }, 'file preview to start collapsed');
   const expandedWorkbench = await (await frame.frameElement()).boundingBox();
-  assert.ok(expandedWorkbench && expandedWorkbench.width >= initialWorkbench.width, 'AIO did not start with the preview width released.');
+  assert.ok(expandedWorkbench && expandedWorkbench.width >= initialWorkbench.width, 'topchm did not start with the preview width released.');
   assert.equal((await editorGroups(window)).length, groupCount, 'Collapsing preview must preserve editor group count.');
   assert.equal(await tab.count(), 1, 'The open file tab was discarded while its group was collapsed.');
   const previewEdge = frame.locator('.aio-file-preview-edge').first();

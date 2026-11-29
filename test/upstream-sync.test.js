@@ -7,7 +7,7 @@ const test = require('node:test');
 
 const EXPECTED_COMMIT = '492adf86872f0bb05723e67a8290690c7baf506c';
 
-test('bundled service records and contains the compatible CLI changes from the selected AIO commit', () => {
+test('bundled service records and contains the compatible CLI changes from the selected topchm commit', () => {
   const root = path.resolve(__dirname, '..');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'workbench', 'manifest.json'), 'utf8'));
   const service = fs.readFileSync(path.join(root, 'workbench', 'service', 'workbench-service.cjs'), 'utf8');

@@ -35,12 +35,12 @@ function resourceCandidates(values, vscode) {
 function registerFileReferenceTree(vscode, context, workbenchHost, entries) {
   const emitter = new vscode.EventEmitter()
   const dropTarget = new vscode.TreeItem(localize(vscode, 'referenceDropTarget'))
-  dropTarget.id = 'aio.referenceDropTarget'
+  dropTarget.id = 'topchm.referenceDropTarget'
   dropTarget.description = localize(vscode, 'fileOrFolderPath')
   dropTarget.iconPath = new vscode.ThemeIcon('references')
   dropTarget.contextValue = 'aioReferenceDropTarget'
   const projectTarget = new vscode.TreeItem(localize(vscode, 'projectDropTarget'))
-  projectTarget.id = 'aio.projectImportDropTarget'
+  projectTarget.id = 'topchm.projectImportDropTarget'
   projectTarget.description = localize(vscode, 'workspaceUnchanged')
   projectTarget.iconPath = new vscode.ThemeIcon('folder-library')
   projectTarget.contextValue = 'aioProjectImportDropTarget'
@@ -84,11 +84,11 @@ function registerFileReferenceTree(vscode, context, workbenchHost, entries) {
     },
   }
 
-  context.subscriptions.push(vscode.window.createTreeView('aio.launchers', { treeDataProvider: provider, dragAndDropController: controller }))
+  context.subscriptions.push(vscode.window.createTreeView('topchm.launchers', { treeDataProvider: provider, dragAndDropController: controller }))
   context.subscriptions.push(
     emitter,
     workbenchHost.onDidChangePanel(() => emitter.fire(undefined)),
-    vscode.commands.registerCommand('aio.referenceInWorkbench', async (...resources) => {
+    vscode.commands.registerCommand('topchm.referenceInWorkbench', async (...resources) => {
       let candidates
       try { candidates = resourceCandidates(resources, vscode) }
       catch (error) {
@@ -101,7 +101,7 @@ function registerFileReferenceTree(vscode, context, workbenchHost, entries) {
       }
       return insert(candidates)
     }),
-    vscode.commands.registerCommand('aio.importProjectInWorkbench', async (...resources) => {
+    vscode.commands.registerCommand('topchm.importProjectInWorkbench', async (...resources) => {
       let candidates
       try { candidates = resourceCandidates(resources, vscode) }
       catch (error) {

@@ -571,7 +571,7 @@ test('the host batches terminal output independently per tab and flushes before 
   host.dispose()
 })
 
-test('preview focuses the existing AIO group without opening its webview in the new group', async () => {
+test('preview focuses the existing topchm group without opening its webview in the new group', async () => {
   const calls = []
   const vscode = {
     commands: { executeCommand: async command => calls.push(command) },

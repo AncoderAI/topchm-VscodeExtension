@@ -104,8 +104,8 @@ async function verifyCodexSubmission(window, firstFrame, fixture) {
   await terminal.locator('.xterm-helper-textarea').focus();
   const cdp = await window.context().newCDPSession(window);
   try {
-    const first = 'AIO 中文回车验收';
-    await window.keyboard.type('AIO ');
+    const first = 'topchm 中文回车验收';
+    await window.keyboard.type('topchm ');
     await cdp.send('Input.imeSetComposition', { text: 'zhongwen', selectionStart: 8, selectionEnd: 8 });
     await cdp.send('Input.insertText', { text: '中文回车验收' });
     assert.equal(fixture.prompts.length, 0, 'Composition must not submit the prompt.');
@@ -131,7 +131,7 @@ async function verifyCodexSubmission(window, firstFrame, fixture) {
     assert.ok(fixture.conversations.some(messages => messages.at(-1) === followUp && messages.includes(first)),
       'The multiline task must continue the conversation that contains the first prompt.');
     await terminal.locator('.xterm-helper-textarea').focus();
-    const draft = 'AIO user draft must survive';
+    const draft = 'topchm user draft must survive';
     const blockedText = 'This must not overwrite a draft\n\nSecond paragraph';
     await window.keyboard.type(draft);
     await assert.rejects(submit(blockedText));
@@ -142,13 +142,13 @@ async function verifyCodexSubmission(window, firstFrame, fixture) {
     await waitForPrompt(fixture.prompts, draft);
     assert.equal(fixture.prompts.filter(text => text === draft).length, 1);
     try {
-      await submit('AIO 单行后续任务');
+      await submit('topchm 单行后续任务');
     } catch (error) {
       const output = await frame.evaluate(() => window.aioCodexOutput || '');
       throw new Error(error.message + ' / terminal tail: ' + stripVTControlCharacters(output).slice(-1500), { cause: error });
     }
-    await waitForPrompt(fixture.prompts, 'AIO 单行后续任务');
-    assert.equal(fixture.prompts.filter(text => text === 'AIO 单行后续任务').length, 1);
+    await waitForPrompt(fixture.prompts, 'topchm 单行后续任务');
+    assert.equal(fixture.prompts.filter(text => text === 'topchm 单行后续任务').length, 1);
     assert.equal(fixture.prompts.some(text => text && followUp.split('\n').some(line => line && line === text)), false,
       'Multi-line input must not submit fragments.');
 
@@ -160,7 +160,7 @@ async function verifyCodexSubmission(window, firstFrame, fixture) {
     worker.on('message', data => {
       startupOutput = (startupOutput + data).slice(-6000);
     });
-    const nativeFirst = 'AIO native first prompt\n\n' + followUp;
+    const nativeFirst = 'topchm native first prompt\n\n' + followUp;
     worker.send({ executable: fixture.executable, project: fixture.project, prompt: nativeFirst });
     try {
       await waitForPrompt(fixture.prompts, nativeFirst);
@@ -181,7 +181,7 @@ async function verifyCodexSubmission(window, firstFrame, fixture) {
     await frame.locator('.terminal-tab').filter({ hasText: /codex_Bot/i }).first().waitFor({ state: 'visible' });
     const composer = frame.locator('.coding-cli-composer textarea:visible, .composer textarea:visible').first();
     await composer.click();
-    const botText = 'AIO Codex Bot composer check';
+    const botText = 'topchm Codex Bot composer check';
     await window.keyboard.type(botText);
     assert.equal(await composer.inputValue(), botText);
     await window.keyboard.press('Enter');
@@ -215,8 +215,8 @@ async function verifyCodexSubmission(window, firstFrame, fixture) {
       assert.ok(response.ok, result.error || 'Bot request failed');
       return result;
     };
-    const firstWorkerPrompt = 'AIO Bot-owned Codex worker first prompt';
-    const followUpWorkerPrompt = 'AIO Bot-owned Codex worker follow-up\n\n' + followUp;
+    const firstWorkerPrompt = 'topchm Bot-owned Codex worker first prompt';
+    const followUpWorkerPrompt = 'topchm Bot-owned Codex worker follow-up\n\n' + followUp;
     const { terminalId: workerId } = await botCall('/v1/terminals', { agent: 'codex' });
     await botFrame.locator('.terminal-tab').filter({ hasText: /^Codex(?!_Bot)/ }).first().waitFor({ state: 'visible' });
     await botCall('/v1/terminals/' + workerId + '/input', { data: firstWorkerPrompt });

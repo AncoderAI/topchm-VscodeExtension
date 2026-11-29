@@ -68,8 +68,8 @@ async function verifyNativeDrop(window, project) {
   for (const item of cases) {
     await window.keyboard.press('Control+Shift+P');
     const commandInput = window.locator('.quick-input-widget input[role=combobox]');
-    await commandInput.fill('>AIO: Open OMP Terminal');
-    const command = window.getByRole('option', { name: /AIO: Open OMP Terminal/i });
+    await commandInput.fill('>topchm: Open OMP Terminal');
+    const command = window.getByRole('option', { name: /topchm: Open OMP Terminal/i });
     await command.first().click();
     await window.waitForFunction(() => Boolean(document.activeElement?.closest('.xterm')));
 
@@ -81,7 +81,7 @@ async function verifyNativeDrop(window, project) {
     await verifyOneDrop(window, project, source, item.expected);
   }
 
-  await activity.getByRole('tab', { name: /^AIO\b/i }).click();
+  await activity.getByRole('tab', { name: /^topchm\b/i }).click();
   return { filePath: true, directoryPath: true, submittedByDrop: false, clipboardUsed: false };
 }
 

@@ -7,12 +7,12 @@ const path = require('node:path');
 const vscode = require('vscode');
 
 const COMMANDS = [
-  'aio.openTerminal',
-  'aio.openOmp',
-  'aio.openClaude',
-  'aio.openCodex',
-  'aio.detectClis',
-  'aio.openWorkbench',
+  'topchm.openTerminal',
+  'topchm.openOmp',
+  'topchm.openClaude',
+  'topchm.openCodex',
+  'topchm.detectClis',
+  'topchm.openWorkbench',
 ];
 
 const fixtureNames = {
@@ -56,7 +56,7 @@ async function prepareFixtures(workspacePath) {
 }
 
 async function configureFixtures(fixturePath) {
-  const configuration = vscode.workspace.getConfiguration('aio');
+  const configuration = vscode.workspace.getConfiguration('topchm');
   await Promise.all(Object.entries(fixtureNames).map(([cli, filename]) => configuration.update(
     `${cli}Path`,
     path.join(fixturePath, filename),
@@ -78,7 +78,7 @@ function terminalProcessCount(executable) {
 }
 
 async function configureInstalledClis() {
-  const configuration = vscode.workspace.getConfiguration('aio');
+  const configuration = vscode.workspace.getConfiguration('topchm');
   const executables = Object.fromEntries(Object.keys(fixtureNames).map((cli) => [
     cli,
     process.env[`AIO_SMOKE_${cli.toUpperCase()}_PATH`],
@@ -105,15 +105,15 @@ async function closeTerminals(terminals) {
   try {
     for (const terminal of terminals) terminal.hide();
     for (const terminal of terminals) terminal.dispose();
-    await waitFor('all AIO test terminals to close', () => closed.size === expected.size);
+    await waitFor('all topchm test terminals to close', () => closed.size === expected.size);
   } finally {
     listener.dispose();
   }
 }
 
 async function smoke() {
-  const extension = vscode.extensions.getExtension('ancoder.aio-ide');
-  assert.ok(extension, 'The AIO extension must be available in Extension Development Host.');
+  const extension = vscode.extensions.getExtension('ancoder.topchm');
+  assert.ok(extension, 'The topchm extension must be available in Extension Development Host.');
   await extension.activate();
 
   const registeredCommands = await vscode.commands.getCommands(true);
@@ -140,9 +140,9 @@ async function smoke() {
   }
 
   const terminals = await Promise.all([
-    vscode.commands.executeCommand('aio.openOmp', workspaceFolder.uri),
-    vscode.commands.executeCommand('aio.openClaude', workspaceFolder.uri),
-    vscode.commands.executeCommand('aio.openCodex', workspaceFolder.uri),
+    vscode.commands.executeCommand('topchm.openOmp', workspaceFolder.uri),
+    vscode.commands.executeCommand('topchm.openClaude', workspaceFolder.uri),
+    vscode.commands.executeCommand('topchm.openCodex', workspaceFolder.uri),
   ]);
 
   assert.ok(terminals.every((terminal) => terminal && typeof terminal.dispose === 'function'),
@@ -175,7 +175,7 @@ async function smoke() {
     return;
   }
 
-  const workbench = await vscode.commands.executeCommand('aio.openWorkbench');
+  const workbench = await vscode.commands.executeCommand('topchm.openWorkbench');
   assert.ok(workbench?.webview, 'The workbench command must return a WebviewPanel when its resources are built.');
   assert.equal(workbench.visible, true, 'The workbench WebviewPanel must be visible after opening.');
   workbench.dispose();

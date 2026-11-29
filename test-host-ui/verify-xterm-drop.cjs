@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const { createRequire } = require('node:module');
 
 async function main() {
-  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../AIO');
+  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../topchm');
   const upstreamRequire = createRequire(path.join(upstream, 'package.json'));
   const { chromium } = upstreamRequire('playwright');
   const xtermScript = upstreamRequire.resolve('@xterm/xterm/lib/xterm.js');

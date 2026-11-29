@@ -102,7 +102,7 @@ async function verifyPageBack(window, initialFrame, project) {
   const executable = await compileClaudeFixture(project);
   await prepareClaudeFixture(initialFrame, executable);
   const frame = await reopenWorkbench(window, initialFrame);
-  const workbenchTab = window.locator('.tabs-container .tab').filter({ hasText: /AIO (工作台|Workbench)/ });
+  const workbenchTab = window.locator('.tabs-container .tab').filter({ hasText: /topchm (工作台|Workbench)/ });
   assert.equal(await workbenchTab.count(), 1);
   const initialTitle = await pageTitle(frame);
   assert.notEqual(initialTitle, '项目');
@@ -137,7 +137,7 @@ async function verifyPageBack(window, initialFrame, project) {
     'Page navigation replaced or closed the terminal.');
   assert.equal(await composer.isVisible(), true, 'Returning to session did not restore the composer.');
   assert.equal(await composer.inputValue(), 'PAGE-BACK-DRAFT', 'Page navigation lost the unsent composer draft.');
-  assert.equal(await workbenchTab.count(), 1, 'Page close button closed the AIO editor tab.');
+  assert.equal(await workbenchTab.count(), 1, 'Page close button closed the topchm editor tab.');
 
   return {
     history: [initialTitle, '项目', '设置', '项目', initialTitle],

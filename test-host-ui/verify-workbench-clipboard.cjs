@@ -20,7 +20,7 @@ async function aioFrame(window) {
     for (const frame of window.frames()) {
       if (await frame.evaluate(() => Boolean(window.__TAURI__ && document.querySelector('#root'))).catch(() => false)) return frame;
     }
-  }, 'AIO workbench frame did not reload.');
+  }, 'topchm workbench frame did not reload.');
 }
 
 async function prepareClaudeFixture(frame, executable) {
@@ -32,12 +32,12 @@ async function prepareClaudeFixture(frame, executable) {
 }
 
 async function reopenWorkbench(window, oldFrame) {
-  const tab = window.getByRole('tab', { name: /AIO (工作台|Workbench)/i }).first();
+  const tab = window.getByRole('tab', { name: /topchm (工作台|Workbench)/i }).first();
   await tab.click({ button: 'middle' });
-  await waitFor(() => !window.frames().includes(oldFrame), 'The original AIO workbench did not close.');
+  await waitFor(() => !window.frames().includes(oldFrame), 'The original topchm workbench did not close.');
   // The service persists plugin state during its graceful stdin shutdown.
   await new Promise(resolve => setTimeout(resolve, 1000));
-  await window.locator('.activitybar').getByRole('tab', { name: /^AIO\b/i }).click();
+  await window.locator('.activitybar').getByRole('tab', { name: /^topchm\b/i }).click();
   return aioFrame(window);
 }
 
@@ -54,7 +54,7 @@ class ClipboardFixture {
     Console.InputEncoding = new UTF8Encoding(false);
     Console.OutputEncoding = new UTF8Encoding(false);
     if (args.Length == 1 && args[0] == "--version") { Console.WriteLine("1.0.0 (Claude Code)"); return 0; }
-    for (int row = 0; row < 80; row++) Console.WriteLine("AIO-WEBVIEW-COPY AIO-WEBVIEW-COPY AIO-WEBVIEW-COPY AIO-WEBVIEW-COPY AIO-WEBVIEW-COPY");
+    for (int row = 0; row < 80; row++) Console.WriteLine("topchm-WEBVIEW-COPY topchm-WEBVIEW-COPY topchm-WEBVIEW-COPY topchm-WEBVIEW-COPY topchm-WEBVIEW-COPY");
     int index = 0;
     string line;
     while ((line = Console.ReadLine()) != null) {
@@ -153,7 +153,7 @@ async function verifyWorkbenchClipboard(window, initialFrame, app, project) {
   assert.equal(context.webviewSection, 'aioTerminal');
   assert.equal(context.preventDefaultContextMenuItems, true);
 
-  const marker = 'AIO-WEBVIEW-COPY';
+  const marker = 'topchm-WEBVIEW-COPY';
   await new Promise(resolve => setTimeout(resolve, 400));
   await selectMiddleRow(window, terminal);
   const selection = await frame.evaluate((expected) => {
@@ -199,7 +199,7 @@ async function verifyOmpSelection(window, initialFrame, app, project) {
     await frame.getByText(cli, { exact: true }).last().click();
     await frame.locator('.terminal-tab').filter({ hasText: cli }).last().waitFor();
     const terminal = frame.locator('.terminal-surface:not([hidden]) .xterm').last();
-    await waitFor(async () => (await terminal.innerText()).includes('AIO-WEBVIEW-COPY'), cli + ' fixture did not write to xterm.');
+    await waitFor(async () => (await terminal.innerText()).includes('topchm-WEBVIEW-COPY'), cli + ' fixture did not write to xterm.');
     const before = await terminal.boundingBox();
     const screen = await terminal.locator('.xterm-screen').boundingBox();
     assert.ok(screen);
@@ -216,7 +216,7 @@ async function verifyOmpSelection(window, initialFrame, app, project) {
     assert.equal(await attachment.count(), 0, cli + ' selection attachment visibility');
     await app.evaluate(({ clipboard }) => clipboard.writeText(''));
     await window.keyboard.press('Control+C');
-    assert.match(await readClipboardUntil(app, 'AIO-WEBVIEW-COPY'), /AIO-WEBVIEW-COPY/);
+    assert.match(await readClipboardUntil(app, 'topchm-WEBVIEW-COPY'), /topchm-WEBVIEW-COPY/);
     results.push({ cli, attachment: false, beforeHeight: before.height, afterHeight: after.height, copied: true });
   }
   return results;

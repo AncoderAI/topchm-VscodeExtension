@@ -115,7 +115,7 @@ class PreviewGroupController {
       const editorDisposable = this.vscode.window.onDidChangeActiveTextEditor?.((editor) => {
         if (editor && this.collapsed && !this.useExplicitWidths) {
           // VS Code restores the split before it activates a file opened from Explorer.
-          // Re-maximize AIO until the user explicitly hovers the preview button.
+          // Re-maximize topchm until the user explicitly hovers the preview button.
           this.collapsed = false
           void this.collapse()
         }

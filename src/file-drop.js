@@ -21,7 +21,7 @@
     if (typeof value !== 'string' || !value) return
     if (CONTROL_CHARACTERS.test(value)) throw new TypeError('拖入路径包含不支持的控制字符')
     if (candidates.some((candidate) => candidate.kind === kind && candidate.value === value)) return
-    if (candidates.length >= MAX_ITEMS) throw new RangeError(`AIO 一次最多引用 ${MAX_ITEMS} 个文件或文件夹`)
+    if (candidates.length >= MAX_ITEMS) throw new RangeError(`topchm 一次最多引用 ${MAX_ITEMS} 个文件或文件夹`)
     candidates.push({ kind, value })
   }
 
@@ -251,7 +251,7 @@
       event.preventDefault()
       event.dataTransfer.dropEffect = 'copy'
       showHint(target.kind === 'projects'
-        ? '松开以将文件夹添加到 AIO 项目库 · 不会更改 VS Code 工作区'
+        ? '松开以将文件夹添加到 topchm 项目库 · 不会更改 VS Code 工作区'
         : undefined)
     }, true)
     root.document.addEventListener('dragleave', (event) => {
@@ -312,7 +312,7 @@
       if (!target || target.kind !== 'projects') return
       pending.delete(id)
       if (event.detail.error) showHint(event.detail.error, 3000)
-      else if (event.detail.added > 0) showHint(`已将 ${event.detail.added} 个文件夹添加到 AIO 项目库`, 2200)
+      else if (event.detail.added > 0) showHint(`已将 ${event.detail.added} 个文件夹添加到 topchm 项目库`, 2200)
       else showHint('没有可添加的工作区文件夹', 2600)
     })
   }

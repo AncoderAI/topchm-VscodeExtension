@@ -19,7 +19,7 @@ public static class AioPreviewNative {
 '@
 
 function Find-AioTab($window) {
-  foreach ($label in @('AIO 工作台', 'AIO Workbench')) {
+  foreach ($label in @('topchm 工作台', 'topchm Workbench')) {
     $name = [System.Windows.Automation.PropertyCondition]::new(
       [System.Windows.Automation.AutomationElement]::NameProperty, $label)
     $items = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $name)

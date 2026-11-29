@@ -95,7 +95,7 @@ test('preview starts collapsed and only the hover trigger restores it', async ()
   controller.aioPointerEntered()
   await delay(10)
   await controller.queue
-  assert.equal(controller.collapsed, true, 're-entering ordinary AIO content may collapse the preview')
+  assert.equal(controller.collapsed, true, 're-entering ordinary topchm content may collapse the preview')
   await controller.close()
   assert.equal(setup.hover.disposed, true)
 })

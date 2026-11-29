@@ -29,11 +29,11 @@ async function sampleLayout(label, duration = 2400) {
 }
 
 async function runStabilityTest() {
-  const extension = vscode.extensions.getExtension('ancoder.aio-ide');
-  if (!extension) throw new Error('Installed AIO extension is unavailable in Cursor.');
+  const extension = vscode.extensions.getExtension('ancoder.topchm');
+  if (!extension) throw new Error('Installed topchm extension is unavailable in Cursor.');
   await extension.activate();
-  const panel = await vscode.commands.executeCommand('aio.openWorkbench');
-  if (!panel?.webview) throw new Error('AIO workbench did not open in Cursor.');
+  const panel = await vscode.commands.executeCommand('topchm.openWorkbench');
+  if (!panel?.webview) throw new Error('topchm workbench did not open in Cursor.');
   const startup = await sampleLayout('startup');
 
   const root = vscode.workspace.workspaceFolders?.[0]?.uri;

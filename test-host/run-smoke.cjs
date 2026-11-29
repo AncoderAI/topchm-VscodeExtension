@@ -41,7 +41,7 @@ function resolveCodeLaunch(argumentsList, environment) {
 
 async function makeTemporaryWorkspace() {
   const workspacePath = await mkdtemp(path.join(os.tmpdir(), 'aio-vscode-smoke-workspace-'));
-  await writeFile(path.join(workspacePath, 'README.md'), '# AIO smoke workspace\n', 'utf8');
+  await writeFile(path.join(workspacePath, 'README.md'), '# topchm smoke workspace\n', 'utf8');
   return workspacePath;
 }
 

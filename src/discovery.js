@@ -85,7 +85,7 @@ async function resolveCandidate(candidate, options = {}) {
 
 async function discoverCli(id, configuration, options = {}) {
   const definition = CLI_DEFINITIONS[id]
-  if (!definition) throw new TypeError(`Unknown AIO CLI: ${id}`)
+  if (!definition) throw new TypeError(`Unknown topchm CLI: ${id}`)
   const configured = configuration?.get(definition.setting)
   if (configured) {
     const configuredPath = expandConfiguredPath(configured, options.environment, options.homeDirectory)

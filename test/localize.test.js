@@ -8,7 +8,7 @@ const { localize } = require('../src/localize')
 test('native extension copy resolves in English and Simplified Chinese', () => {
   assert.equal(localize({ env: { language: 'en' } }, 'fullWorkbench'), 'Full Workbench')
   assert.equal(localize({ env: { language: 'zh-cn' } }, 'fullWorkbench'), '完整工作台')
-  assert.equal(localize({ env: { language: 'zh-tw' } }, 'referenceLimit', { count: 16 }), 'AIO 一次最多引用 16 个文件或文件夹')
+  assert.equal(localize({ env: { language: 'zh-tw' } }, 'referenceLimit', { count: 16 }), 'topchm 一次最多引用 16 个文件或文件夹')
 })
 
 test('all package localization placeholders exist in both catalogs', () => {

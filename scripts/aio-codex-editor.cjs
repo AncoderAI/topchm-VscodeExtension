@@ -26,7 +26,7 @@ function atomicJson(filename, value) {
 
 function runFallback(draftPath) {
   const serialized = process.env.AIO_CODEX_EDITOR_FALLBACK_ARGV
-  if (!serialized) throw new Error('AIO Codex editor was opened without a pending task')
+  if (!serialized) throw new Error('topchm Codex editor was opened without a pending task')
   const fallback = JSON.parse(serialized)
   if (!Array.isArray(fallback) || !fallback.length || fallback.some((value) => typeof value !== 'string' || value.includes('\0'))) {
     throw new Error('Configured fallback editor is invalid')
@@ -44,15 +44,15 @@ function main() {
   const draftPath = process.argv.at(-1)
   const spool = process.env.AIO_CODEX_EDITOR_SPOOL
   if (!draftPath || !isAbsolute(draftPath)) throw new Error('Codex editor draft path is invalid')
-  if (!spool || !isAbsolute(spool)) throw new Error('AIO Codex editor spool is unavailable')
+  if (!spool || !isAbsolute(spool)) throw new Error('topchm Codex editor spool is unavailable')
   const spoolInfo = lstatSync(spool)
-  if (!spoolInfo.isDirectory() || spoolInfo.isSymbolicLink()) throw new Error('AIO Codex editor spool is not a stable directory')
+  if (!spoolInfo.isDirectory() || spoolInfo.isSymbolicLink()) throw new Error('topchm Codex editor spool is not a stable directory')
 
   const requestPath = join(spool, 'request.json')
   if (!existsSync(requestPath)) return runFallback(draftPath)
   const requestInfo = lstatSync(requestPath)
   if (!requestInfo.isFile() || requestInfo.isSymbolicLink() || requestInfo.size > MAX_TASK_BYTES * 2) {
-    throw new Error('AIO Codex editor request is invalid')
+    throw new Error('topchm Codex editor request is invalid')
   }
 
   const request = JSON.parse(readFileSync(requestPath, 'utf8'))
@@ -61,7 +61,7 @@ function main() {
   if (request?.v !== 1 || typeof nonce !== 'string' || !/^[0-9a-f-]{36}$/i.test(nonce)
     || typeof text !== 'string' || Buffer.byteLength(text) > MAX_TASK_BYTES
     || request.bytes !== Buffer.byteLength(text) || request.sha256 !== digest(text)) {
-    throw new Error('AIO Codex editor request failed integrity validation')
+    throw new Error('topchm Codex editor request failed integrity validation')
   }
 
   const ackPath = join(spool, 'ack.json')

@@ -23,7 +23,7 @@ exports.run = async function () {
       await new Promise(resolve => setTimeout(resolve, 50));
     }
   }
-  await vscode.commands.executeCommand('aio.openWorkbench', vscode.workspace.workspaceFolders[0].uri);
+  await vscode.commands.executeCommand('topchm.openWorkbench', vscode.workspace.workspaceFolders[0].uri);
   if (process.env.AIO_TEST_PROJECT_IMPORT === '1') {
     const fs = require('node:fs/promises');
     const path = require('node:path');
@@ -33,7 +33,7 @@ exports.run = async function () {
     try {
       const beforeWorkspaceFolders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.toString(true));
       const uri = vscode.Uri.file(imported);
-      const added = await vscode.commands.executeCommand('aio.importProjectInWorkbench', uri, [uri]);
+      const added = await vscode.commands.executeCommand('topchm.importProjectInWorkbench', uri, [uri]);
       const afterWorkspaceFolders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.toString(true));
       await fs.writeFile(receipt, JSON.stringify({ added, beforeWorkspaceFolders, afterWorkspaceFolders }));
     } catch (error) {
@@ -52,7 +52,7 @@ exports.run = async function () {
     if (await fs.stat(ready).catch(() => null)) {
       const file = vscode.Uri.file(path.join(cwd, 'first.txt'));
       const folder = vscode.Uri.file(cwd);
-      const inserted = await vscode.commands.executeCommand('aio.referenceInWorkbench', file, [file, folder]);
+      const inserted = await vscode.commands.executeCommand('topchm.referenceInWorkbench', file, [file, folder]);
       await fs.writeFile(ready + '.result', String(inserted));
     }
   }

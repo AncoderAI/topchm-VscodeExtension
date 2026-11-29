@@ -441,7 +441,7 @@ class WorkbenchHost {
       if (groups.length > 1) await this.vscode.commands.executeCommand('workbench.action.focusLastEditorGroup')
       await this.vscode.commands.executeCommand('workbench.action.newGroupRight')
     }
-    const panel = this.vscode.window.createWebviewPanel('aio.workbench', this.t('workbenchTitle'), reuse ? last.viewColumn : this.vscode.ViewColumn.Active, {
+    const panel = this.vscode.window.createWebviewPanel('topchm.workbench', this.t('workbenchTitle'), reuse ? last.viewColumn : this.vscode.ViewColumn.Active, {
       enableScripts: true,
       retainContextWhenHidden: true,
       enableCommandUris: false,
@@ -702,7 +702,7 @@ class WorkbenchHost {
       } else if (message.command === 'desktop_request') {
         result = await this.desktopRequest(message.args, service)
       } else {
-        throw new Error(`Unsupported AIO bridge command: ${message.command}`)
+        throw new Error(`Unsupported topchm bridge command: ${message.command}`)
       }
       if (this.panel === panel && this.service === service) await panel.webview.postMessage({ type: 'aio:response', id: message.id, result })
     } catch (error) {
@@ -715,7 +715,7 @@ class WorkbenchHost {
     if (!Array.isArray(input.args) || input.args.length > 16) throw new TypeError('Invalid desktop arguments')
     let { channel, args } = input
     if (['settings:get', 'settings:update', 'app:refresh-harnesses'].includes(channel)) {
-      const config = this.vscode.workspace.getConfiguration('aio')
+      const config = this.vscode.workspace.getConfiguration('topchm')
       // The desktop renderer calls this field launchAtLogin. In the extension,
       // the VS Code startup preference owns it, including workspace overrides.
       if (channel === 'settings:update' && Object.hasOwn(args[0] || {}, 'launchAtLogin')) {
@@ -729,7 +729,7 @@ class WorkbenchHost {
         if (!args.length) channel = 'settings:get'
       }
       const result = await service.request(channel, args)
-      const launchAtLogin = this.vscode.workspace.getConfiguration('aio').get('openWorkbenchOnStartup', true)
+      const launchAtLogin = this.vscode.workspace.getConfiguration('topchm').get('openWorkbenchOnStartup', true)
       if (channel === 'app:refresh-harnesses') return { ...result, settings: { ...result.settings, launchAtLogin } }
       return { ...result, launchAtLogin }
     }
@@ -788,7 +788,7 @@ class WorkbenchHost {
     }
     if (channel === 'projects:add-selected') throw new Error(this.t('addProjectWithPicker'))
     if (channel === 'projects:add') {
-      const selection = await this.vscode.window.showOpenDialog({ canSelectFiles: false, canSelectFolders: true, canSelectMany: false, title: this.t('chooseAioProject') })
+      const selection = await this.vscode.window.showOpenDialog({ canSelectFiles: false, canSelectFolders: true, canSelectMany: false, title: this.t('chooseTopchmProject') })
       if (!selection?.[0]) return null
       channel = 'projects:add-selected'
       args = [selection[0].fsPath]
@@ -878,11 +878,11 @@ class WorkbenchHost {
 function registerWorkbench(vscode, context, options) {
   const host = new WorkbenchHost(vscode, context, options)
   context.subscriptions.push(
-    vscode.commands.registerCommand('aio.openWorkbench', (resource) => host.open(resource).catch((error) => vscode.window.showErrorMessage(errorMessage(error)))),
-    vscode.commands.registerCommand('aio.openRegisteredProject', (projectPath) => host.activateProjectPath(projectPath)
+    vscode.commands.registerCommand('topchm.openWorkbench', (resource) => host.open(resource).catch((error) => vscode.window.showErrorMessage(errorMessage(error)))),
+    vscode.commands.registerCommand('topchm.openRegisteredProject', (projectPath) => host.activateProjectPath(projectPath)
       .catch((error) => vscode.window.showErrorMessage(errorMessage(error)))),
-    vscode.commands.registerCommand('aio.copyWorkbenchTerminalSelection', () => host.copyTerminalSelection()),
-    vscode.commands.registerCommand('aio.pasteIntoWorkbenchTerminal', () => host.pasteIntoTerminal()),
+    vscode.commands.registerCommand('topchm.copyWorkbenchTerminalSelection', () => host.copyTerminalSelection()),
+    vscode.commands.registerCommand('topchm.pasteIntoWorkbenchTerminal', () => host.pasteIntoTerminal()),
     host,
   )
   return host

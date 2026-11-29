@@ -20,7 +20,7 @@ function key(value) {
 
 function previewKey(cwd, provider) {
   const digest = createHash('sha256').update(key(cwd)).digest('hex')
-  return 'aio.history-preview.v1.' + digest + '.' + provider
+  return 'topchm.history-preview.v1.' + digest + '.' + provider
 }
 
 function compactTitle(value) {

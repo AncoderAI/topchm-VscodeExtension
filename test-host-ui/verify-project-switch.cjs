@@ -40,16 +40,16 @@ async function activate() {
   state.startups.push(folders);
   await fs.writeFile(filename, JSON.stringify(state));
   if (state.initialized) return;
-  const extension = vscode.extensions.getExtension('ancoder.aio-ide');
-  if (!extension) throw new Error('AIO extension was not installed.');
+  const extension = vscode.extensions.getExtension('ancoder.topchm');
+  if (!extension) throw new Error('topchm extension was not installed.');
   await extension.activate();
-  await vscode.commands.executeCommand('aio.openWorkbench', vscode.workspace.workspaceFolders[0].uri);
+  await vscode.commands.executeCommand('topchm.openWorkbench', vscode.workspace.workspaceFolders[0].uri);
   // Wait for the renderer to subscribe to app:open-folder before exercising
   // the same native TreeView import path a user triggers after the panel opens.
   await new Promise(resolve => setTimeout(resolve, 2000));
   const before = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
   const uri = vscode.Uri.file(projectB);
-  const added = await vscode.commands.executeCommand('aio.importProjectInWorkbench', uri, [uri]);
+  const added = await vscode.commands.executeCommand('topchm.importProjectInWorkbench', uri, [uri]);
   const after = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
   Object.assign(state, { initialized: true, added, importBefore: before, importAfter: after });
   await fs.writeFile(filename, JSON.stringify(state));
@@ -83,7 +83,7 @@ async function workbenchFrame(app, timeout = 60000) {
     }
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  throw new Error('AIO workbench was not restored after the workspace switch.');
+  throw new Error('topchm workbench was not restored after the workspace switch.');
 }
 
 async function projectPaths(frame) {
@@ -122,15 +122,15 @@ async function assertLibrary(frame, projects, timeout = 15000) {
     if (projects.every(project => actual.some(candidate => equalPath(candidate, project)))) return;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  for (const project of projects) assert.ok(actual.some(candidate => equalPath(candidate, project)), `AIO library is missing ${project}.`);
+  for (const project of projects) assert.ok(actual.some(candidate => equalPath(candidate, project)), `topchm library is missing ${project}.`);
 }
 
 async function main() {
-  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../AIO');
+  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../topchm');
   const { _electron } = createRequire(path.join(upstream, 'package.json'))('playwright');
   const code = process.env.VSCODE_EXECUTABLE_PATH;
   if (!code || !path.isAbsolute(code)) throw new Error('Set VSCODE_EXECUTABLE_PATH to Code.exe.');
-  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/aio-ide.vsix'));
+  const vsix = path.resolve(process.argv[2] || path.join(__dirname, '../dist/topchm.vsix'));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aio-project-switch-'));
   const projectA = path.join(root, '项目 A');
   const projectB = path.join(root, '项目 B');
@@ -155,7 +155,7 @@ async function main() {
         `--user-data-dir=${profile}`, `--extensions-dir=${extensions}`, `--extensionDevelopmentPath=${observer}`, projectA],
     });
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(2200, 1200));
-    let state = await waitForState(stateFile, value => value.initialized, 'initial AIO project import');
+    let state = await waitForState(stateFile, value => value.initialized, 'initial topchm project import');
     assert.equal(state.added, 1);
     assert.deepEqual(state.importAfter, state.importBefore, 'Automatic project import changed the VS Code workspace.');
     assert.ok(state.importBefore.length === 1 && equalPath(state.importBefore[0], projectA));

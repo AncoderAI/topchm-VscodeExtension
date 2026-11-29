@@ -5,7 +5,7 @@ const fs = require('node:fs/promises')
 const os = require('node:os')
 const path = require('node:path')
 
-const REGISTRY_PREFIX = 'aio.projectRegistry.v1.'
+const REGISTRY_PREFIX = 'topchm.projectRegistry.v1.'
 
 function normalizedPath(pathModule, value) {
   const normalized = pathModule.resolve(value)

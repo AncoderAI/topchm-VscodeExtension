@@ -50,7 +50,7 @@ test('Windows workbench PTY accepts input, resizes and closes each provider term
     await service.request('terminal:input', [terminalId, 'set /a 701*1301\r']);
     const deadline = Date.now() + 5000;
     while (!output.get(terminalId)?.includes(String(701 * 1301)) && Date.now() < deadline) await delay(20);
-    assert.match(output.get(terminalId) || '', new RegExp('AIO-TERMINAL-' + agent.toUpperCase()));
+    assert.match(output.get(terminalId) || '', new RegExp('topchm-TERMINAL-' + agent.toUpperCase()));
     assert.ok(output.get(terminalId).includes(String(701 * 1301)), agent + ' did not process terminal input');
     await service.request('terminal:kill', [terminalId]);
     const closeDeadline = Date.now() + 3000;

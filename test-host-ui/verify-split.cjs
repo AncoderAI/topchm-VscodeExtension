@@ -20,11 +20,11 @@ exports.verifySplit = async function (window, frame) {
     assert.ok(fileBox?.width > 0 && workbenchBox?.width > 0, 'File and workbench must be visible');
     const side = await explorer.boundingBox();
     assert.ok(side && fileBox.x >= side.x + side.width - 2 && fileBox.x + fileBox.width <= workbenchBox.x + 2,
-      'Explorer, file preview, and AIO must appear in that order from left to right');
+      'Explorer, file preview, and topchm must appear in that order from left to right');
     assert.ok(fileBox.x + fileBox.width <= workbenchBox.x + 2 ||
       workbenchBox.x + workbenchBox.width <= fileBox.x + 2 ||
       fileBox.y + fileBox.height <= workbenchBox.y + 2 ||
       workbenchBox.y + workbenchBox.height <= fileBox.y + 2, 'Editors must occupy separate groups');
   }
-  await activity.getByRole('tab', { name: /^AIO\b/i }).click();
+  await activity.getByRole('tab', { name: /^topchm\b/i }).click();
 };

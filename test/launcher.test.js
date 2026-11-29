@@ -34,24 +34,24 @@ test('configured executable takes precedence and all three CLIs are reported', a
 })
 
 test('Windows cmd shims use cmd arguments without shell text concatenation', () => {
-  const result = terminalLaunch('C:\\Program Files\\AIO\\claude.cmd', 'win32', { ComSpec: 'cmd.exe' })
+  const result = terminalLaunch('C:\\Program Files\\topchm\\claude.cmd', 'win32', { ComSpec: 'cmd.exe' })
   assert.deepEqual(result, {
     shellPath: 'cmd.exe',
     shellArgs: '/d /v:off /s /c ""%AIO_CLI_EXECUTABLE%""',
-    env: { AIO_CLI_EXECUTABLE: 'C:\\Program Files\\AIO\\claude.cmd' },
+    env: { AIO_CLI_EXECUTABLE: 'C:\\Program Files\\topchm\\claude.cmd' },
   })
 })
 
 test('OMP config overlay survives Windows command shims without joining arbitrary arguments', () => {
-  const result = terminalLaunch('C:\Program Files\AIO\omp.cmd', 'win32', { ComSpec: 'cmd.exe' },
-    ['--config', 'C:\Program Files\AIO\aio-omp-config.yml'])
+  const result = terminalLaunch('C:\\Program Files\\topchm\\omp.cmd', 'win32', { ComSpec: 'cmd.exe' },
+    ['--config', 'C:\\Program Files\\topchm\\aio-omp-config.yml'])
   assert.deepEqual(result, {
     shellPath: 'cmd.exe',
     shellArgs: '/d /v:off /s /c ""%AIO_CLI_EXECUTABLE%" "%AIO_CLI_ARG_0%" "%AIO_CLI_ARG_1%""',
     env: {
-      AIO_CLI_EXECUTABLE: 'C:\Program Files\AIO\omp.cmd',
+      AIO_CLI_EXECUTABLE: 'C:\\Program Files\\topchm\\omp.cmd',
       AIO_CLI_ARG_0: '--config',
-      AIO_CLI_ARG_1: 'C:\Program Files\AIO\aio-omp-config.yml',
+      AIO_CLI_ARG_1: 'C:\\Program Files\\topchm\\aio-omp-config.yml',
     },
   })
 })
@@ -61,7 +61,7 @@ test('Windows cmd launch preserves Chinese, spaces, ampersands, and percent sign
   const directory = path.join(root, '中文 空格 & 100%')
   await fs.mkdir(directory)
   const executable = path.join(directory, 'claude.cmd')
-  await fs.writeFile(executable, '@echo off\r\necho AIO-SHIM-OK\r\n')
+  await fs.writeFile(executable, '@echo off\r\necho topchm-SHIM-OK\r\n')
   const launch = terminalLaunch(executable, 'win32', process.env)
 
   const output = await new Promise((resolve, reject) => {
@@ -76,7 +76,7 @@ test('Windows cmd launch preserves Chinese, spaces, ampersands, and percent sign
     child.once('error', reject)
     child.once('exit', (code) => code === 0 ? resolve(stdout) : reject(new Error(`cmd exited ${code}: ${stderr}`)))
   })
-  assert.match(output, /AIO-SHIM-OK/)
+  assert.match(output, /topchm-SHIM-OK/)
 })
 
 test('relative PATH entries and relative configured paths are ignored', async () => {
@@ -158,11 +158,11 @@ test('registers all public commands and starts a configured CLI terminal', async
   registerLauncher(vscode, context)
 
   assert.deepEqual([...callbacks.keys()], [
-    'aio.openTerminal', 'aio.openOmp', 'aio.openClaude', 'aio.openCodex', 'aio.detectClis',
-    'aio.copyTerminalSelection', 'aio.pasteIntoTerminal',
+    'topchm.openTerminal', 'topchm.openOmp', 'topchm.openClaude', 'topchm.openCodex', 'topchm.detectClis',
+    'topchm.copyTerminalSelection', 'topchm.pasteIntoTerminal',
   ])
   assert.equal(context.subscriptions.length, 8)
-  await callbacks.get('aio.openOmp')()
+  await callbacks.get('topchm.openOmp')()
   assert.equal(terminals.length, 1)
   assert.equal(terminals[0].options.cwd, 'D:\\selected')
   assert.deepEqual(terminals[0].options.env, { COLORFGBG: '15;0' })
@@ -172,16 +172,16 @@ test('registers all public commands and starts a configured CLI terminal', async
   assert.equal(terminals[0].preserveFocus, false)
   assert.ok(actions.includes('workbench.action.terminal.focus'))
   vscode.window.activeTerminal = terminals[0]
-  await callbacks.get('aio.copyTerminalSelection')()
-  await callbacks.get('aio.pasteIntoTerminal')()
+  await callbacks.get('topchm.copyTerminalSelection')()
+  await callbacks.get('topchm.pasteIntoTerminal')()
   assert.deepEqual(actions.slice(-2), ['workbench.action.terminal.copySelection', 'workbench.action.terminal.paste'])
   vscode.window.activeTerminal = { name: 'other terminal' }
   const before = actions.length
-  await callbacks.get('aio.pasteIntoTerminal')()
+  await callbacks.get('topchm.pasteIntoTerminal')()
   assert.equal(actions.length, before)
 
-  await callbacks.get('aio.openClaude')()
-  await callbacks.get('aio.openCodex')()
+  await callbacks.get('topchm.openClaude')()
+  await callbacks.get('topchm.openCodex')()
   assert.equal(terminals[1].options.env, undefined)
   assert.equal(terminals[2].options.env, undefined)
   assert.deepEqual(terminals[1].options.shellArgs, [])
@@ -203,6 +203,6 @@ test('OMP receives only a theme fallback matching the active VS Code appearance'
 test('does not launch from an untrusted workspace', async () => {
   const { vscode, callbacks, terminals } = vscodeMock({ trusted: false })
   registerLauncher(vscode, { subscriptions: [] })
-  await callbacks.get('aio.openCodex')()
+  await callbacks.get('topchm.openCodex')()
   assert.equal(terminals.length, 0)
 })

@@ -36,7 +36,7 @@ class KeyRoutingFixture {
     Console.InputEncoding = new UTF8Encoding(false);
     Console.OutputEncoding = new UTF8Encoding(false);
     if (args.Length == 1 && args[0] == "--version") { Console.WriteLine("1.0.0 (Claude Code)"); return 0; }
-    Console.WriteLine("AIO-KEY-ROUTING-READY");
+    Console.WriteLine("topchm-KEY-ROUTING-READY");
     File.WriteAllText(@"${readyLiteral}", "ready", new UTF8Encoding(false));
     while (true) {
       ConsoleKeyInfo key = Console.ReadKey(true);
@@ -92,7 +92,7 @@ async function verifyKeyRouting(window, initialFrame, project) {
   const routed = await waitFor(async () => {
     const lines = await logLines(fixture.log);
     return expected.every(value => lines.includes(value)) ? lines : undefined;
-  }, 'AIO blank-area key routing did not reach the active xterm.');
+  }, 'topchm blank-area key routing did not reach the active xterm.');
 
   const beforeMenu = await logLines(fixture.log);
   const picker = frame.getByTestId('coding-runtime-select').getByRole('button').first();
@@ -131,10 +131,10 @@ async function verifyKeyRouting(window, initialFrame, project) {
   await window.keyboard.type('HOVER');
   await window.keyboard.press('Control+S');
   await waitFor(async () => (await fs.readFile(file, 'utf8').catch(() => '')).includes('EDITOR-HOVER'),
-    'File editor did not retain keyboard focus while hovering AIO.');
+    'File editor did not retain keyboard focus while hovering topchm.');
   await new Promise(resolve => setTimeout(resolve, 250));
   assert.deepEqual(await logLines(fixture.log), routed, 'File editor or hover input leaked into the xterm.');
-  await window.locator('.activitybar').getByRole('tab', { name: /^AIO\b/i }).click();
+  await window.locator('.activitybar').getByRole('tab', { name: /^topchm\b/i }).click();
 
   return {
     blankAreaFocusedTerminal: true,

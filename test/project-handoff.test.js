@@ -44,7 +44,7 @@ test('stores independent destination handoffs and resumes only the matching work
   assert.ok(state.value(handoffStorageKey(path.win32, 'D:\\one')))
 })
 
-test('matches only a single-folder workspace and an AIO registered project root', () => {
+test('matches only a single-folder workspace and a topchm registered project root', () => {
   const vscode = { workspace: { workspaceFolders: [{ uri: { fsPath: 'D:\\repo' } }] } }
   assert.equal(currentWorkspaceMatches(vscode, path.win32, 'd:\\REPO'), true)
   vscode.workspace.workspaceFolders.push({ uri: { fsPath: 'D:\\other' } })
@@ -109,7 +109,7 @@ test('workbench validates the clicked project, writes a short handoff and opens 
   assert.equal(handoff.target, target)
   assert.deepEqual(handoff.projects, ['D:\\projects\\one', target])
   assert.equal(await host.activateProjectPath('D:\\not-registered'), false)
-  assert.match(warnings.at(-1), /(not registered in AIO|不是 AIO 已登记)/)
+  assert.match(warnings.at(-1), /(not registered in topchm|不是 topchm 已登记)/)
   host.panel = undefined
   host.service = undefined
   host.dispose()

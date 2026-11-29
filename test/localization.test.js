@@ -19,7 +19,7 @@ test('plugin-added workbench text supports English and Simplified Chinese', () =
   assert.deepEqual(historyCopy('zh-Hans'), { empty: '没有历史会话', loading: '正在加载…' })
 })
 
-test('plugin-added workbench text follows live AIO locale changes', () => {
+test('plugin-added workbench text follows live topchm locale changes', () => {
   for (const file of ['panel-auto-hide.js', 'history-view.js']) {
     const source = fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8')
     assert.match(source, /observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['lang'\] \}\)/)

@@ -19,18 +19,18 @@ async function activate(context) {
     paths.map((value) => ({ kind: 'path', value })), true));
 
   const entries = [
-    ['OMP', 'aio.openOmp'],
-    ['Claude Code', 'aio.openClaude'],
-    ['Codex', 'aio.openCodex'],
-    [localize(vscode, 'fullWorkbench'), 'aio.openWorkbench'],
+    ['OMP', 'topchm.openOmp'],
+    ['Claude Code', 'topchm.openClaude'],
+    ['Codex', 'topchm.openCodex'],
+    [localize(vscode, 'fullWorkbench'), 'topchm.openWorkbench'],
   ].map(([label, command]) => {
     const item = new vscode.TreeItem(label);
-    item.iconPath = new vscode.ThemeIcon(command === 'aio.openWorkbench' ? 'layout' : 'terminal');
+    item.iconPath = new vscode.ThemeIcon(command === 'topchm.openWorkbench' ? 'layout' : 'terminal');
     item.command = { command, title: label };
     return item;
   });
   registerFileReferenceTree(vscode, context, workbenchHost, entries);
-  const activityView = vscode.window.createTreeView('aio.sidebarLaunchers', {
+  const activityView = vscode.window.createTreeView('topchm.sidebarLaunchers', {
     treeDataProvider: { getChildren: () => [], getTreeItem: (item) => item },
   });
   const openFromActivityBar = async () => {
@@ -46,7 +46,7 @@ async function activate(context) {
 
   try {
     const resumed = await resumeProjectHandoff(vscode, context, workbenchHost, path);
-    if (vscode.workspace.isTrusted && vscode.workspace.getConfiguration('aio').get('openWorkbenchOnStartup', true)) {
+    if (vscode.workspace.isTrusted && vscode.workspace.getConfiguration('topchm').get('openWorkbenchOnStartup', true)) {
       if (!resumed) await workbenchHost.open();
       await openFromActivityBar();
     }

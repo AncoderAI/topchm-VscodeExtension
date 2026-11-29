@@ -160,8 +160,8 @@ test('coding plugin state is shared across projects, restarts, and legacy profil
   await sidecar.request('coding-plugins:set', 'codex', 'uninstall')
   await close(sidecar)
 
-  const migratedStorage = path.join(userRoot, 'globalStorage', 'ancoder.aio-ide', 'coding-agents')
-  const upgradedProfile = path.join(userRoot, 'workspaceStorage', 'new-hash', 'ancoder.aio-ide', 'workbench')
+  const migratedStorage = path.join(userRoot, 'globalStorage', 'ancoder.topchm', 'coding-agents')
+  const upgradedProfile = path.join(userRoot, 'workspaceStorage', 'new-hash', 'ancoder.topchm', 'workbench')
   sidecar = await open(upgradedProfile, migratedStorage)
   plugins = await sidecar.request('coding-plugins:list')
   assert.equal(byId(plugins, 'omp').enabled, false, 'legacy disabled state was not migrated')

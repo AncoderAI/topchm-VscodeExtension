@@ -57,7 +57,7 @@ async function installVsix(code, vsix, profileArguments) {
 }
 
 async function main() {
-  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../AIO');
+  const upstream = process.env.AIO_SOURCE || path.resolve(__dirname, '../../topchm');
   const { _electron } = createRequire(path.join(upstream, 'package.json'))('playwright');
   const code = process.env.VSCODE_EXECUTABLE_PATH;
   if (!code || !path.isAbsolute(code)) throw new Error('Set VSCODE_EXECUTABLE_PATH to the absolute path of Code.exe.');
@@ -81,12 +81,12 @@ async function main() {
         const commands = ['@echo off', 'chcp 65001 >nul'];
         if (process.env.AIO_TEST_LAZY_HISTORY === '1' && cli === 'codex') commands.push('> codex-resume.args echo %~1 %~2');
         if (clipboardTest && cli === 'omp') commands.push(
-          'for /L %%i in (1,1,80) do echo AIO-COPY AIO-COPY AIO-COPY AIO-COPY AIO-COPY AIO-COPY AIO-COPY AIO-COPY',
+          'for /L %%i in (1,1,80) do echo topchm-COPY topchm-COPY topchm-COPY topchm-COPY topchm-COPY topchm-COPY topchm-COPY topchm-COPY',
           `> "${path.join(project, cli + '.ready')}" echo ready`,
         );
         commands.push('set /p "typed="', '> ' + cli + '.focus echo %typed%', '');
         await fs.writeFile(shim, commands.join('\r\n'));
-        settings['aio.' + cli + 'Path'] = shim;
+        settings['topchm.' + cli + 'Path'] = shim;
       }
       const user = path.join(root, 'profile', 'User');
       await fs.mkdir(user, { recursive: true });
@@ -112,14 +112,14 @@ async function main() {
       const database = new DatabaseSync(path.join(env.CODEX_HOME, 'state_5.sqlite'));
       database.exec('CREATE TABLE threads (id TEXT, title TEXT, updated_at INTEGER, cwd TEXT, archived INTEGER, first_user_message TEXT)');
       database.prepare('INSERT INTO threads VALUES (?, ?, 1, ?, 0, ?)').run(
-        '11111111-1111-4111-8111-111111111111', 'generated title', await fs.realpath(project), 'AIO CODEX HISTORY FIXTURE');
+        '11111111-1111-4111-8111-111111111111', 'generated title', await fs.realpath(project), 'topchm CODEX HISTORY FIXTURE');
       database.close();
     }
     const profileArgs = ['--user-data-dir=' + path.join(root, 'profile'), '--extensions-dir=' + path.join(root, 'extensions')];
     let developmentPath = path.resolve(process.env.AIO_EXTENSION_PATH || path.join(__dirname, '..'));
     if (process.argv[2]) {
       await installVsix(code, path.resolve(process.argv[2]), profileArgs);
-      // The test harness is the development extension. AIO itself must resolve
+      // The test harness is the development extension. topchm itself must resolve
       // from the VSIX installed in this profile.
       developmentPath = path.join(root, 'ui-test');
       await fs.mkdir(developmentPath);
@@ -136,7 +136,7 @@ async function main() {
     });
     const window = await app.firstWindow();
     if (process.env.AIO_TEST_PREVIEW_GROUP === '1') await fs.writeFile(path.join(project, '.aio-open-preview-now'), '');
-    const aioTab = window.locator('.activitybar').getByRole('tab', { name: /^AIO\b/i });
+    const aioTab = window.locator('.activitybar').getByRole('tab', { name: /^topchm\b/i });
     if (process.env.AIO_TEST_PREVIEW_GROUP !== '1') await aioTab.click();
     const errors = [];
     window.on('pageerror', (error) => errors.push(error.message));
@@ -186,11 +186,11 @@ async function main() {
           const entries = frame.locator('.aio-history-provider');
           await entries.first().waitFor();
           assert.equal(await entries.count(), 3);
-          assert.equal(await frame.getByText('AIO CODEX HISTORY FIXTURE', { exact: true }).count(), 0);
+          assert.equal(await frame.getByText('topchm CODEX HISTORY FIXTURE', { exact: true }).count(), 0);
           const codexEntry = entries.locator('button').filter({ hasText: /^Codex$/ });
           assert.deepEqual(await entries.getByRole('button').allTextContents(), ['OMP', 'Claude Code', 'Codex']);
           await codexEntry.click();
-          const session = frame.getByRole('button', { name: 'Codex · AIO CODEX HISTORY FIXTURE', exact: true });
+          const session = frame.getByRole('button', { name: 'Codex · topchm CODEX HISTORY FIXTURE', exact: true });
           await session.waitFor();
           assert.equal(await codexEntry.isVisible(), false);
           assert.equal(await session.evaluate(element => getComputedStyle(element).whiteSpace), 'nowrap');
@@ -203,7 +203,7 @@ async function main() {
           const { reopenWorkbench } = require('./verify-workbench-clipboard.cjs');
           const reopened = await reopenWorkbench(window, frame);
           await reopened.getByRole('button', { name: '显示左侧栏', exact: true }).hover();
-          const cachedSession = reopened.getByRole('button', { name: 'Codex · AIO CODEX HISTORY FIXTURE', exact: true });
+          const cachedSession = reopened.getByRole('button', { name: 'Codex · topchm CODEX HISTORY FIXTURE', exact: true });
           await cachedSession.waitFor();
           assert.equal(await reopened.getByText('加载历史会话', { exact: false }).count(), 0);
           assert.equal(await fs.stat(receipt).catch(() => null), null);
@@ -256,7 +256,7 @@ async function main() {
               const copy = window.locator('.panel .title-actions').getByRole('button', { name: /^(复制终端选区|Copy Terminal Selection)$/ });
               await copy.waitFor({ state: 'visible' });
               let copied = '';
-              const marker = 'AIO-COPY';
+              const marker = 'topchm-COPY';
               // The fixture fills the viewport so mouse selection does not depend
               // on a particular font, row height, or terminal startup position.
               const y = box.y + box.height / 2;

@@ -1,12 +1,12 @@
 {
-  "name": "aio-ide",
+  "name": "topchm",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
   "version": "0.1.61",
-  "icon": "media/aio.png",
+  "icon": "media/topchm.png",
   "publisher": "ancoder",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/AncoderAI/AIO_IDE_Plugin.git" },
+  "repository": { "type": "git", "url": "https://github.com/AncoderAI/topchm-VscodeExtension.git" },
   "engines": { "vscode": "^1.97.0" },
   "categories": ["Other"],
   "extensionKind": ["workspace"],
@@ -20,61 +20,61 @@
     "test": "node --test test/*.test.js",
     "build:workbench": "node scripts/build-workbench.cjs",
     "prepackage": "node scripts/check-workbench.cjs",
-    "package": "vsce package --no-dependencies --out dist/aio-ide.vsix"
+    "package": "vsce package --no-dependencies --out dist/topchm.vsix"
   },
   "contributes": {
     "commands": [
-      { "command": "aio.openTerminal", "category": "AIO", "title": "%command.openTerminal%" },
-      { "command": "aio.openOmp", "category": "AIO", "title": "%command.openOmp%" },
-      { "command": "aio.openClaude", "category": "AIO", "title": "%command.openClaude%" },
-      { "command": "aio.openCodex", "category": "AIO", "title": "%command.openCodex%" },
-      { "command": "aio.detectClis", "category": "AIO", "title": "%command.detectClis%" },
-      { "command": "aio.copyTerminalSelection", "category": "AIO", "title": "%command.copyTerminalSelection%", "icon": "$(copy)", "enablement": "aio.activeCliTerminal && terminalTextSelected" },
-      { "command": "aio.pasteIntoTerminal", "category": "AIO", "title": "%command.pasteIntoTerminal%", "icon": "$(clippy)", "enablement": "aio.activeCliTerminal" },
-      { "command": "aio.copyWorkbenchTerminalSelection", "category": "AIO", "title": "%command.copy%", "icon": "$(copy)" },
-      { "command": "aio.pasteIntoWorkbenchTerminal", "category": "AIO", "title": "%command.paste%", "icon": "$(clippy)" },
-      { "command": "aio.referenceInWorkbench", "category": "AIO", "title": "%command.referenceInWorkbench%", "icon": "$(references)" },
-        { "command": "aio.importProjectInWorkbench", "category": "AIO", "title": "%command.importProjectInWorkbench%", "icon": "$(folder-library)" },
-        { "command": "aio.openRegisteredProject", "category": "AIO", "title": "%command.openRegisteredProject%" },
-      { "command": "aio.openWorkbench", "category": "AIO", "title": "%command.openWorkbench%" }
+      { "command": "topchm.openTerminal", "category": "topchm", "title": "%command.openTerminal%" },
+      { "command": "topchm.openOmp", "category": "topchm", "title": "%command.openOmp%" },
+      { "command": "topchm.openClaude", "category": "topchm", "title": "%command.openClaude%" },
+      { "command": "topchm.openCodex", "category": "topchm", "title": "%command.openCodex%" },
+      { "command": "topchm.detectClis", "category": "topchm", "title": "%command.detectClis%" },
+      { "command": "topchm.copyTerminalSelection", "category": "topchm", "title": "%command.copyTerminalSelection%", "icon": "$(copy)", "enablement": "topchm.activeCliTerminal && terminalTextSelected" },
+      { "command": "topchm.pasteIntoTerminal", "category": "topchm", "title": "%command.pasteIntoTerminal%", "icon": "$(clippy)", "enablement": "topchm.activeCliTerminal" },
+      { "command": "topchm.copyWorkbenchTerminalSelection", "category": "topchm", "title": "%command.copy%", "icon": "$(copy)" },
+      { "command": "topchm.pasteIntoWorkbenchTerminal", "category": "topchm", "title": "%command.paste%", "icon": "$(clippy)" },
+      { "command": "topchm.referenceInWorkbench", "category": "topchm", "title": "%command.referenceInWorkbench%", "icon": "$(references)" },
+        { "command": "topchm.importProjectInWorkbench", "category": "topchm", "title": "%command.importProjectInWorkbench%", "icon": "$(folder-library)" },
+        { "command": "topchm.openRegisteredProject", "category": "topchm", "title": "%command.openRegisteredProject%" },
+      { "command": "topchm.openWorkbench", "category": "topchm", "title": "%command.openWorkbench%" }
     ],
     "menus": {
       "view/title": [
-        { "command": "aio.copyTerminalSelection", "when": "view == terminal && aio.activeCliTerminal", "group": "navigation@1" },
-        { "command": "aio.pasteIntoTerminal", "when": "view == terminal && aio.activeCliTerminal", "group": "navigation@2" }
+        { "command": "topchm.copyTerminalSelection", "when": "view == terminal && topchm.activeCliTerminal", "group": "navigation@1" },
+        { "command": "topchm.pasteIntoTerminal", "when": "view == terminal && topchm.activeCliTerminal", "group": "navigation@2" }
       ],
       "webview/context": [
-        { "command": "aio.copyWorkbenchTerminalSelection", "when": "webviewId == 'aio.workbench' && webviewSection == 'aioTerminal'", "group": "1_cutcopypaste@1" },
-        { "command": "aio.pasteIntoWorkbenchTerminal", "when": "webviewId == 'aio.workbench' && webviewSection == 'aioTerminal'", "group": "1_cutcopypaste@2" }
+        { "command": "topchm.copyWorkbenchTerminalSelection", "when": "webviewId == 'topchm.workbench' && webviewSection == 'aioTerminal'", "group": "1_cutcopypaste@1" },
+        { "command": "topchm.pasteIntoWorkbenchTerminal", "when": "webviewId == 'topchm.workbench' && webviewSection == 'aioTerminal'", "group": "1_cutcopypaste@2" }
       ],
       "commandPalette": [
-        { "command": "aio.copyTerminalSelection", "when": "aio.activeCliTerminal" },
-        { "command": "aio.pasteIntoTerminal", "when": "aio.activeCliTerminal" },
-        { "command": "aio.referenceInWorkbench", "when": "false" },
-        { "command": "aio.importProjectInWorkbench", "when": "false" },
-        { "command": "aio.openRegisteredProject", "when": "false" }
+        { "command": "topchm.copyTerminalSelection", "when": "topchm.activeCliTerminal" },
+        { "command": "topchm.pasteIntoTerminal", "when": "topchm.activeCliTerminal" },
+        { "command": "topchm.referenceInWorkbench", "when": "false" },
+        { "command": "topchm.importProjectInWorkbench", "when": "false" },
+        { "command": "topchm.openRegisteredProject", "when": "false" }
       ],
       "explorer/context": [
-        { "command": "aio.referenceInWorkbench", "when": "isWorkspaceTrusted", "group": "navigation@6" },
-        { "command": "aio.importProjectInWorkbench", "when": "explorerResourceIsFolder && isWorkspaceTrusted", "group": "navigation@5" },
-        { "command": "aio.openTerminal", "when": "explorerResourceIsFolder && isWorkspaceTrusted", "group": "navigation@7" },
-        { "command": "aio.openWorkbench", "when": "explorerResourceIsFolder && isWorkspaceTrusted", "group": "navigation@8" }
+        { "command": "topchm.referenceInWorkbench", "when": "isWorkspaceTrusted", "group": "navigation@6" },
+        { "command": "topchm.importProjectInWorkbench", "when": "explorerResourceIsFolder && isWorkspaceTrusted", "group": "navigation@5" },
+        { "command": "topchm.openTerminal", "when": "explorerResourceIsFolder && isWorkspaceTrusted", "group": "navigation@7" },
+        { "command": "topchm.openWorkbench", "when": "explorerResourceIsFolder && isWorkspaceTrusted", "group": "navigation@8" }
       ]
     },
     "viewsContainers": {
-      "activitybar": [{ "id": "aio", "title": "AIO", "icon": "media/activity.svg" }]
+      "activitybar": [{ "id": "topchm", "title": "topchm", "icon": "media/activity.svg" }]
     },
     "views": {
-      "aio": [{ "id": "aio.sidebarLaunchers", "name": "AIO", "when": "isWorkspaceTrusted" }],
-      "explorer": [{ "id": "aio.launchers", "name": "AIO", "when": "isWorkspaceTrusted" }]
+      "topchm": [{ "id": "topchm.sidebarLaunchers", "name": "topchm", "when": "isWorkspaceTrusted" }],
+      "explorer": [{ "id": "topchm.launchers", "name": "topchm", "when": "isWorkspaceTrusted" }]
     },
     "configuration": {
-      "title": "AIO",
+      "title": "topchm",
       "properties": {
-        "aio.openWorkbenchOnStartup": { "type": "boolean", "default": true, "scope": "window", "description": "%config.openWorkbenchOnStartup%" },
-        "aio.ompPath": { "type": "string", "default": "", "scope": "machine", "description": "%config.ompPath%" },
-        "aio.claudePath": { "type": "string", "default": "", "scope": "machine", "description": "%config.claudePath%" },
-        "aio.codexPath": { "type": "string", "default": "", "scope": "machine", "description": "%config.codexPath%" }
+        "topchm.openWorkbenchOnStartup": { "type": "boolean", "default": true, "scope": "window", "description": "%config.openWorkbenchOnStartup%" },
+        "topchm.ompPath": { "type": "string", "default": "", "scope": "machine", "description": "%config.ompPath%" },
+        "topchm.claudePath": { "type": "string", "default": "", "scope": "machine", "description": "%config.claudePath%" },
+        "topchm.codexPath": { "type": "string", "default": "", "scope": "machine", "description": "%config.codexPath%" }
       }
     }
   }
